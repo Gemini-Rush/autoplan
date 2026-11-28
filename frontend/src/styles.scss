@@ -1,0 +1,146 @@
+// AulaPlan: identidad visual del diseño (Claude Design). Tokens en :root y Material con la misma paleta.
+@use '@angular/material' as mat;
+
+:root {
+  --bg: #FBF8F3;
+  --surface: #FFFFFF;
+  --ink: #241F1B;
+  --ink-2: #3A332C;
+  --muted: #5E564E;
+  --muted-2: #6E655B;
+  --border: #E3DBD0;
+  --border-2: #D9CFC0;
+  --border-3: #EEE7DC;
+  --field: #8C8174;
+  --dash: #B7AB9A;
+  --primary: #0B6B5D;
+  --primary-dark: #08463D;
+  --mint: #D7EFE9;
+  --mint-2: #EEF7F4;
+  --mint-3: #F3FAF8;
+  --sand: #F6F1E9;
+  --sand-2: #F1EBE1;
+  --amber-bg: #FCEBCB;
+  --amber-fg: #6B4200;
+  --amber: #C98A1B;
+  --warn-row: #FFF4DD;
+  --warn-border: #EBCB8B;
+  --bad-bg: #F9DDD6;
+  --bad-fg: #8A2D1A;
+  --bad: #A33A24;
+  --warn: #8A5300;
+  --neutral-bg: #E9E4DC;
+  --neutral: #9A8F80;
+  --blue-bg: #E8EEF9;
+  --blue-fg: #1D3F7A;
+  --paper: #FFFEFA;
+  --radius: 20px;
+}
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (primary: mat.$cyan-palette, tertiary: mat.$orange-palette),
+    typography: (plain-family: 'Figtree', brand-family: 'Figtree'),
+    density: 0,
+  ));
+  --mat-sys-primary: var(--primary);
+  --mat-sys-on-primary: #FFFFFF;
+  --mat-sys-surface: var(--surface);
+  --mat-sys-on-surface: var(--ink);
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+h1, h2, h3, h4 { margin: 0; }
+h1 { font-size: 34px; letter-spacing: -0.6px; line-height: 1.15; }
+h2 { font-size: 24px; }
+h3 { font-size: 17px; }
+p { margin: 0; }
+a { color: var(--primary); }
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 28px 24px 56px; box-sizing: border-box; }
+.lead { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 720px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.xs { font-size: 12px; }
+.bold { font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.row.between { justify-content: space-between; }
+.row.end { justify-content: flex-end; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.list-reset { list-style: none; margin: 0; padding: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-sizing: border-box; }
+.card.sm { padding: 18px; border-radius: 16px; }
+.panel { background: var(--sand); border-radius: 16px; padding: 14px 16px; }
+.dash { border: 2px dashed var(--dash); border-radius: 16px; padding: 20px; }
+
+// Botones del diseño
+.b {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 20px; padding: 0 20px; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; text-decoration: none;
+  box-sizing: border-box; background: var(--surface); color: var(--ink); white-space: nowrap;
+  &.primary { background: var(--primary); color: #FFFFFF; }
+  &.ghost { background: var(--surface); border-color: #CFC5B7; color: var(--ink); }
+  &.soft { background: var(--mint); color: var(--primary-dark); }
+  &.sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+  &[aria-pressed='true'] { background: var(--mint); border: 2px solid var(--primary); color: var(--primary-dark); }
+  &[aria-disabled='true'], &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.fld {
+  font: inherit; min-height: 44px; border: 1px solid var(--field); border-radius: 10px; padding: 0 12px;
+  background: var(--surface); color: var(--ink); box-sizing: border-box; width: 100%;
+}
+textarea.fld { padding: 10px 12px; line-height: 1.5; resize: vertical; }
+label.lbl { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+
+// Chips de estado
+.chip {
+  font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; display: inline-block;
+  background: var(--neutral-bg); color: var(--ink-2);
+  &.ok, &.entendio, &.Alta { background: var(--mint); color: var(--primary-dark); }
+  &.warn, &.en_proceso, &.Media { background: var(--amber-bg); color: var(--amber-fg); }
+  &.bad, &.en_deficit, &.Baja { background: var(--bad-bg); color: var(--bad-fg); }
+  &.sin_datos { background: var(--neutral-bg); color: var(--ink-2); }
+  &.blue { background: var(--blue-bg); color: var(--blue-fg); }
+  &.lg { font-size: 13px; padding: 6px 12px; }
+}
+
+.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; display: inline-block; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; }
+.notice.ok { background: var(--mint); color: var(--primary-dark); }
+.notice.warn { background: var(--warn-row); border: 1px solid var(--warn-border); color: var(--amber-fg); }
+.notice.bad { background: var(--bad-bg); color: var(--bad-fg); }
+.notice.info { background: var(--blue-bg); color: var(--blue-fg); }
+
+// Tabla accesible con roles (como en el diseño)
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th { text-align: left; font-size: 13px; font-weight: 700; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border-3); vertical-align: middle; }
+.tbl tr.sel td { background: var(--mint-2); }
+.tbl tr.missing td { background: #FBF7F0; }
+.scroll-x { overflow-x: auto; }
+
+.paper { background: var(--paper); border: 1px solid var(--border-2); border-radius: 6px; padding: 14px 12px; transform: rotate(-0.8deg); box-shadow: 0 2px 6px rgba(60, 40, 10, 0.12); font-family: 'Caveat', cursive; font-size: 22px; }
+
+.bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.bar > div { height: 100%; border-radius: 4px; background: var(--primary); }
+
+.mat-mdc-snack-bar-container { --mdc-snackbar-container-color: var(--ink); }
+.mat-mdc-dialog-container { --mdc-dialog-container-shape: 20px; }
+code { font-family: ui-monospace, monospace; font-size: 0.92em; background: rgba(0,0,0,.05); padding: 1px 5px; border-radius: 4px; display: inline; }

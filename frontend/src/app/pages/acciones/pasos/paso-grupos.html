@@ -1,0 +1,105 @@
+<div class="head">
+  <div>
+    <h2>3. Revisa los grupos</h2>
+    <p class="lead">AulaPlan propone {{ data()?.groups?.length ?? 'de 2 a 4' }} grupos y los nombra por el motivo. Cambia los nombres y mueve alumnos arrastrándolos, o toca un código y luego «Mover aquí».</p>
+  </div>
+  <span class="apr">Aprobación 2 de 3</span>
+</div>
+
+@if (!s()?.state?.approvals?.['reading']) {
+  <div class="notice info">Los grupos se arman con las notas de la lectura aprobada. Aprueba la lectura en el paso 2.</div>
+} @else if (data(); as d) {
+  @if (approved()) {
+    <div class="notice ok" style="margin-bottom: 14px">✓ Grupos aprobados. Para cambiarlos, deshaz la aprobación (se invalida el plan de tiempo).</div>
+  }
+  <div cdkDropListGroup>
+  <div class="cols">
+    @for (g of d.groups; track g.id) {
+      <div class="gcard" cdkDropList [cdkDropListData]="g.id" (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="approved()"
+           [attr.aria-label]="'Grupo ' + (g.index + 1) + ': ' + g.name">
+        <div class="row" style="gap: 8px">
+          <span class="dot" [style.background]="colors[g.index % 4]"></span>
+          <span class="bold small">Grupo {{ g.index + 1 }}</span>
+          <span class="chip" [class]="g.category">{{ g.category === 'en_deficit' ? 'En déficit' : g.category === 'en_proceso' ? 'En proceso' : 'Entendió' }}</span>
+          <span class="xs muted">{{ g.members.length }} alumnos · promedio {{ g.avg ?? '—' }}</span>
+        </div>
+        <label class="lbl">Nombre del grupo
+          <input class="fld" type="text" [value]="g.name" [disabled]="approved()" #nm (change)="rename(g, nm.value)" />
+        </label>
+        <div class="members">
+          @for (m of g.members; track m.code) {
+            <button class="mchip" [class]="m.category" cdkDrag [cdkDragData]="m.code" (click)="pick(m.code)" [attr.aria-pressed]="sel() === m.code"
+                    [attr.aria-label]="m.code + ', ' + m.name + ', nota ' + (m.score ?? 'sin datos')">
+              <span class="c">{{ m.code }}</span><span class="n">{{ m.short_name }}</span><span class="n bold">{{ m.score ?? 'Sin datos' }}</span>
+            </button>
+          }
+        </div>
+        <div class="row between">
+          <button class="b sm ghost" (click)="verResultados(g)">Ver resultados</button>
+          @if (sel() && selFrom() !== g.id) { <button class="b sm primary" (click)="move(sel()!, g.id)">Mover aquí</button> }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="sinnota" cdkDropList [cdkDropListData]="SIN" (cdkDropListDropped)="drop($event)" [cdkDropListDisabled]="approved()">
+    <div class="row between" style="align-items: flex-start">
+      <div>
+        <h3>Sin nota · fuera de los grupos</h3>
+        <p class="small muted" style="max-width: 720px">Alumnos sin examen calificado: su hoja fue ilegible, no se presentó o no pudo rendirlo. No cuentan para los grupos ni para los promedios.</p>
+      </div>
+      @if (sel() && selFrom() !== SIN) { <button class="b sm ghost" (click)="move(sel()!, SIN)">Mover aquí (sin nota)</button> }
+    </div>
+    <ul class="list-reset stack" style="gap: 8px; margin-top: 10px" aria-label="Alumnos sin nota">
+      @for (m of d.no_group; track m.code) {
+        <li class="row">
+          <button class="mchip sin_datos" cdkDrag [cdkDragData]="m.code" (click)="pick(m.code)" [attr.aria-pressed]="sel() === m.code"><span class="c">{{ m.code }}</span><span class="n">{{ m.short_name }}</span></button>
+          <span class="chip" [class.bad]="m.missing_reason === 'ausente'" [class.warn]="m.missing_reason === 'no_rindio'">{{ m.missing_label }}</span>
+          <label class="lbl" style="flex-direction: row; align-items: center; gap: 8px">Motivo
+            <select class="fld" style="width: 180px" #mot (change)="setMotivo(m.sheet_id, mot.value)">
+              <option value="">Cambiar…</option><option value="ilegible">Hoja ilegible</option><option value="ausente">No se presentó</option><option value="no_rindio">No pudo rendir</option>
+            </select>
+          </label>
+          <span class="small muted grow">{{ m.action }}</span>
+        </li>
+      } @empty {
+        <li class="small muted">Todos los alumnos tienen nota.</li>
+      }
+    </ul>
+  </div>
+  </div>
+
+  <div class="foot">
+    <p class="small muted">Los grupos se arman por las notas de la lectura aprobada. Tú tienes la última palabra.</p>
+    <div class="row">
+      <button class="b ghost sm" (click)="verResultados()">Resultados del aula</button>
+      @if (!approved()) { <button class="b ghost sm" (click)="repropose()">Volver a proponer</button> }
+      @if (approved()) {
+        <span class="done-chip">✓ Grupos aprobados</span>
+        <button class="b ghost sm" (click)="store.undo('groups')">Deshacer</button>
+      } @else {
+        <button class="b primary" (click)="aprobar()">Aprobar grupos</button>
+      }
+    </div>
+  </div>
+
+  <div class="panel row between" style="margin-top: 16px">
+    <div class="stack" style="gap: 4px; max-width: 720px">
+      <span class="bold">¿Todos aprobaron? Omite el refuerzo</span>
+      <span class="small muted">Si todos los alumnos evaluados aprobaron, puedes saltar los pasos 4, 5 y 6 (plan, material y seguimiento) y cerrar el ciclo aquí.
+        {{ sim() ? 'Vista de ejemplo: todos aprobaron.' : 'Hoy aprobaron ' + d.passed + ' de ' + d.evaluated + ' (nota 14 o más)' + (todosAprob() ? '.' : ', así que el refuerzo sigue siendo necesario.') }}</span>
+    </div>
+    @if (s()?.skipped_reinforcement) {
+      <span class="done-chip">✓ Pasos 4 a 6 omitidos · ciclo cerrado</span>
+      <a class="b ghost sm" routerLink="/resumen" [queryParams]="{ sesion: s()?.id }">Ver resumen</a>
+      <button class="b ghost sm" (click)="deshacerOmitir()">Deshacer</button>
+    } @else {
+      <div class="row">
+        <button class="b ghost sm" (click)="sim.set(!sim())" [attr.aria-pressed]="sim()">{{ sim() ? 'Ver datos reales' : 'Ver ejemplo: todos aprobaron' }}</button>
+        <button class="b sm" [class.primary]="todosAprob() && approved()" (click)="omitir()" [attr.aria-disabled]="!todosAprob() || !approved() || sim()">Omitir pasos 4, 5 y 6</button>
+      </div>
+    }
+  </div>
+} @else if (err()) {
+  <div class="notice bad">{{ err() }}</div>
+}

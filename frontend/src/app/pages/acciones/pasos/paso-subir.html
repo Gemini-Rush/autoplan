@@ -1,0 +1,105 @@
+@if (s(); as s) {
+  <h2>1. Sube lo que tienes</h2>
+  <p class="lead" style="margin-bottom: 20px">
+    Los exámenes (varios PDF o fotos), la clave de respuestas y los PDF de la sesión. Cada hoja trae un QR que identifica al alumno y a cada
+    ejercicio, así que AulaPlan asigna solo; tú puedes corregir cualquier asignación a mano.
+  </p>
+  <div class="row" style="margin-bottom: 20px; gap: 16px; align-items: flex-end">
+    <label class="lbl" style="flex: 1 1 360px">Tema de la sesión
+      <input class="fld" #tema type="text" [value]="s.topic" (change)="patch(tema.value, fecha.value)" />
+    </label>
+    <label class="lbl" style="flex: 0 1 200px">Fecha del examen
+      <input class="fld" #fecha type="date" [value]="s.exam_date ?? ''" (change)="patch(tema.value, fecha.value)" />
+    </label>
+  </div>
+  @if (locked()) {
+    <div class="notice ok" style="margin-bottom: 16px">✓ La lectura ya está aprobada: para subir más hojas o cambiar asignaciones, deshaz la Aprobación 1 en el paso 2.</div>
+  }
+  <div class="row" style="gap: 16px; align-items: stretch">
+    <div class="dash stack" style="flex: 1 1 100%" (dragover)="$event.preventDefault()" (drop)="subir('exam', $event)">
+      <div class="row between">
+        <h3>Exámenes de los alumnos</h3>
+        <label class="b primary" [attr.aria-disabled]="locked() || busy() === 'exam'">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3 V13 M4 8 L9 3 L14 8 M3 15 H15" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          {{ busy() === 'exam' ? 'Subiendo y revisando calidad…' : 'Adjuntar varios PDF o fotos' }}
+          <input type="file" class="sr-only" multiple accept=".pdf,image/*" [disabled]="locked()" (change)="subir('exam', $event)" />
+        </label>
+      </div>
+      <p class="small muted">Arrastra aquí todos los PDF escaneados a la vez. {{ realSheets().length }} hojas · {{ realSheets().length - unassigned().length }} con alumno{{ unassigned().length ? ' · ' + unassigned().length + ' por asignar' : '' }}.</p>
+      <ul class="list-reset stack" style="gap: 6px" aria-label="Archivos de examen adjuntos">
+        @for (u of exams(); track u.id) {
+          @let em = examMeta(u.filename, u.pages);
+          <li class="file">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 H12 L16 6 V18 H5 Z" fill="none" stroke="#5E564E" stroke-width="1.6" /></svg>
+            <span class="grow stack" style="gap: 0"><span class="bold small">{{ u.filename }}</span><span class="xs muted">{{ em.meta }}</span></span>
+            <span class="chip" [class.ok]="!em.warn" [class.warn]="em.warn">{{ em.warn ? 'Por revisar' : 'Listo' }}</span>
+          </li>
+        }
+      </ul>
+      @if (realSheets().length) {
+        <h4 class="small bold">Hoja → alumno · por QR o a mano</h4>
+        <ul class="list-reset stack" style="gap: 6px" aria-label="Cada foto con su alumno">
+          @for (f of visible(); track f.id) {
+            <li class="asig" [class.warn]="!f.student_code">
+              <div class="thumb"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="#5E564E" stroke-width="1.5" /></svg>{{ f.page ? 'p. ' + f.page : 'foto' }}</div>
+              <div class="grow stack" style="gap: 0">
+                <span class="xs muted">{{ f.upload }} · {{ f.assigned_by === 'manual' ? 'Asignado a mano' : f.student_code ? 'QR: ' + f.student_code : 'QR no leído: asígnalo a mano' }}
+                  @if (f.status === 'rejected') { · <b style="color: var(--bad-fg)">{{ f.quality?.reasons?.join(' ') }}</b> }</span>
+                <span class="small bold">{{ f.student_code ? f.student_code + ' · ' + f.student_name : 'Sin alumno asignado' }}</span>
+              </div>
+              @if (editing() === f.id) {
+                <select class="fld" style="width: 260px" [attr.aria-label]="'Alumno de la hoja ' + f.id" #sel (change)="asignar(f, sel.value)">
+                  <option value="">Elige un alumno…</option>
+                  @for (o of students(); track o.code) { <option [value]="o.code">{{ o.code }} · {{ o.name }}</option> }
+                </select>
+              } @else {
+                <button class="b sm" [class.primary]="!f.student_code" [class.ghost]="!!f.student_code" (click)="editing.set(f.id)" [attr.aria-disabled]="locked()" [disabled]="locked()">{{ f.student_code ? 'Cambiar' : 'Asignar' }}</button>
+              }
+            </li>
+          }
+        </ul>
+        @if (realSheets().length > 6) {
+          <button class="b sm ghost" (click)="showAll.set(!showAll())">{{ showAll() ? 'Ver menos' : 'y ' + (realSheets().length - 6) + ' hojas más, asignadas por su QR. Ver todas' }}</button>
+        }
+      }
+      @if (pending()) {
+        <div class="notice info">
+          {{ pending() }} hojas pasaron el control de calidad y esperan lectura.
+          <button class="b primary sm" (click)="leer()" [attr.aria-disabled]="busy() === 'read'">{{ busy() === 'read' ? 'Leyendo con Gemini…' : 'Leer con Gemini' }}</button>
+        </div>
+      }
+    </div>
+
+    <div class="card sm stack" style="flex: 1 1 300px">
+      <h3>Clave de respuestas</h3>
+      <p class="small muted">Las respuestas correctas de cada ejercicio, con su habilidad. {{ s.questions.length }} preguntas cargadas.</p>
+      <ul class="list-reset stack" style="gap: 6px">
+        @for (u of keys(); track u.id) { <li class="file small">{{ u.filename }} · {{ u.pages }} págs.</li> }
+      </ul>
+      <div class="row">
+        <label class="b ghost sm">Agregar PDF<input type="file" class="sr-only" accept=".pdf,image/*" (change)="subir('key', $event)" /></label>
+        <button class="b ghost sm" (click)="abrirClave()" [attr.aria-disabled]="locked()" [disabled]="locked()">Editar clave</button>
+      </div>
+      @if (keyOpen()) {
+        <label class="lbl">Una línea por pregunta: «número, respuesta, HABILIDAD, enunciado»
+          <textarea class="fld" rows="8" [value]="keyText()" (input)="keyText.set($any($event.target).value)"></textarea>
+        </label>
+        <p class="xs muted">Habilidades de la sesión: {{ s.skills.map((k) => k.code).join(', ') || 'ninguna (agrégalas al crear la sesión)' }}</p>
+        <div class="row end">
+          <button class="b ghost sm" (click)="keyOpen.set(false)">Cancelar</button>
+          <button class="b primary sm" (click)="guardarClave()">Guardar clave</button>
+        </div>
+      }
+    </div>
+
+    <div class="card sm stack" style="flex: 1 1 300px" (dragover)="$event.preventDefault()" (drop)="subir('session_pdf', $event)">
+      <h3>PDF de la sesión</h3>
+      <p class="small muted">De aquí sale todo el material, con su página citada.</p>
+      <ul class="list-reset stack" style="gap: 6px">
+        @for (u of pdfs(); track u.id) { <li class="file small">{{ u.filename }} · {{ u.pages }} págs.</li> }
+      </ul>
+      <label class="b ghost sm" [attr.aria-disabled]="busy() === 'session_pdf'">{{ busy() === 'session_pdf' ? 'Extrayendo texto…' : 'Agregar PDF' }}
+        <input type="file" class="sr-only" multiple accept=".pdf" (change)="subir('session_pdf', $event)" /></label>
+    </div>
+  </div>
+}

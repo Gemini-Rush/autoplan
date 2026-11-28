@@ -1,0 +1,42 @@
+<main class="page">
+  @if (store.error() && !s()) {
+    <div class="notice bad" role="alert">{{ store.error() }}</div>
+  }
+  @if (s(); as s) {
+    <p class="small muted"><a routerLink="/" class="bold">Mis aulas</a> / {{ s.classroom.name }} · {{ s.classroom.course }}</p>
+    <h1 style="margin-top: 6px">{{ s.topic }}</h1>
+    <p class="lead" style="margin-top: 6px">Examen ya aplicado · {{ s.classroom.students }} alumnos. Avanzas tú, paso a paso: de los resultados a la clase de refuerzo.</p>
+    @if (!s.gemini_configured) {
+      <div class="notice warn" style="margin-top: 16px" role="status">
+        <span>Gemini no está configurado en el servidor (falta <code>GEMINI_API_KEY</code>). La lectura de fotos, el material y el agente
+        mostrarán el error real; los datos de demo y el solver sí funcionan.</span>
+      </div>
+    }
+
+    <app-aula-stepper [maxIndex]="maxIndex()" [meta]="meta()" [linear]="false">
+      <cdk-step><app-paso-subir /></cdk-step>
+      <cdk-step><app-paso-lectura /></cdk-step>
+      <cdk-step><app-paso-grupos /></cdk-step>
+      <cdk-step><app-paso-plan /></cdk-step>
+      <cdk-step><app-paso-material /></cdk-step>
+      <cdk-step><app-paso-seguimiento /></cdk-step>
+    </app-aula-stepper>
+
+    <div class="row between" style="margin-top: 20px">
+      <button class="b ghost" (click)="atras()" [attr.aria-disabled]="idx === 0">← Atrás</button>
+      @if (idx < 5) {
+        <div class="row">
+          @if (bloqueado(); as msg) {
+            <span role="status" class="small bold row" style="gap: 6px; color: var(--amber-fg)">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3.5" y="8" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M6 8 V5.5 a3 3 0 0 1 6 0 V8" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              {{ msg }}
+            </span>
+          }
+          <button class="b primary" (click)="siguiente()" [attr.aria-disabled]="!!bloqueado()">{{ sigueTxt() }} →</button>
+        </div>
+      }
+    </div>
+
+    <app-agent-activity [events]="store.events()" style="display: block; margin-top: 24px" />
+  }
+</main>

@@ -1,0 +1,23 @@
+<header class="top">
+  <div class="top-in">
+    <button class="menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Menú" [attr.aria-expanded]="menuOpen()" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6 H19 M3 11 H19 M3 16 H19" stroke="#241F1B" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+    <a routerLink="/" class="brand" aria-label="AulaPlan, ir a Mis aulas">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0B6B5D" /><path d="M9 21 L16 8 L23 21 M12 17 H20" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>AulaPlan</span>
+    </a>
+    @if (menuOpen()) {
+      <nav id="menu" aria-label="Principal" class="menu">
+        @for (n of nav; track n.path) {
+          <a class="nav" [routerLink]="n.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: n.exact }" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">{{ n.label }}</a>
+        }
+      </nav>
+    }
+    <button class="account" aria-label="Cuenta docente: ver perfil">
+      <span class="avatar"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="6" fill="#0B6B5D" /><path d="M4 32 C4 23 10 19 16 19 C22 19 28 23 28 32 Z" fill="#0B6B5D" /></svg></span>
+      <span class="who"><span class="bold small">Prof. Carmen Ríos</span><span class="xs muted">Cuenta docente</span></span>
+    </button>
+  </div>
+</header>
+<router-outlet />

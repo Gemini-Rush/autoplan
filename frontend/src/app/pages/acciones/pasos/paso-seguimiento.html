@@ -1,0 +1,136 @@
+<h2>6. Seguimiento por grupo</h2>
+<p class="lead" style="max-width: 900px">
+  Cada grupo rinde su propio examen de seguimiento. Aquí repites lo de los pasos 1 a 3, pero grupo por grupo: subes sus hojas, revisas la lectura y ves
+  sus resultados. Cada alumno se evalúa según el grupo en el que estaba.
+</p>
+
+@if (closed()) {
+  <div class="notice ok" role="status" style="margin-top: 16px">
+    <span class="stack grow" style="gap: 2px"><span class="bold">✓ Ciclo cerrado</span>
+      <span class="small">La sesión queda como «Cerrada» en Mis aulas y puedes revisitarla cuando quieras. Los resultados ya están en el Resumen.</span></span>
+    <a class="b primary sm" routerLink="/resumen" [queryParams]="{ sesion: s()?.id }">Ver resumen del ciclo</a>
+    <button class="b ghost sm" (click)="nuevoCiclo()">Empezar nuevo ciclo</button>
+  </div>
+}
+
+@if (!s()?.state?.approvals?.['groups']) {
+  <div class="notice info" style="margin-top: 16px">El seguimiento empieza cuando los grupos están aprobados.</div>
+} @else {
+  <div role="tablist" aria-label="Grupo a evaluar" class="tabs" style="margin-top: 18px">
+    @for (t of groups(); track t.id; let i = $index) {
+      <button role="tab" class="tab" [attr.aria-selected]="i === gi()" (click)="pickGroup(i)">
+        <span class="dot" [style.background]="colors[t.index % 4]"></span>
+        <span class="stack" style="gap: 2px"><span class="small bold">Grupo {{ t.index + 1 }} · {{ t.name }}</span>
+          <span class="xs bold" [style.color]="t.results_approved ? 'var(--primary-dark)' : t.reading_approved ? 'var(--primary)' : 'var(--amber-fg)'">{{ est(t) }}</span></span>
+      </button>
+    }
+  </div>
+
+  @if (g(); as g) {
+    <div class="card sm" style="margin-top: 14px">
+      <ol class="list-reset row" aria-label="Pasos del seguimiento del grupo">
+        @for (p of ['Subir hojas', 'Revisar lectura', 'Resultados del grupo']; track p; let k = $index) {
+          <li style="flex: 1 1 180px">
+            <button class="pick" [class.on]="sp() === k + 1" (click)="goSub(k + 1)" [attr.aria-current]="sp() === k + 1 ? 'step' : null" [attr.aria-disabled]="k === 2 && !g.reading_approved">
+              <span class="bold small">{{ k + 1 }}. {{ p }}</span>
+              @if ((k === 1 && g.reading_approved) || (k === 2 && g.results_approved)) { <span>✓</span> }
+            </button>
+          </li>
+        }
+      </ol>
+
+      @if (sp() === 1) {
+        <div class="row between" style="margin-top: 16px">
+          <h3>Sube el seguimiento del Grupo {{ g.index + 1 }}</h3>
+          <label class="b primary" [attr.aria-disabled]="busy()">{{ busy() ? 'Subiendo…' : 'Adjuntar varios PDF o fotos' }}
+            <input type="file" class="sr-only" multiple accept=".pdf,image/*" (change)="subir($event)" /></label>
+        </div>
+        <h4 class="small bold" style="margin-top: 12px">Hoja → alumno del grupo</h4>
+        <ul class="list-reset stack" style="gap: 6px; margin-top: 6px">
+          @for (h of sheets(); track h.id) {
+            <li class="asig" [class.warn]="h.status !== 'read'">
+              <span class="thumb">{{ h.page ? 'p. ' + h.page : '—' }}</span>
+              <span class="grow stack" style="gap: 0"><span class="xs muted">{{ h.assigned_by === 'qr' ? 'QR: ' + h.student_code + ' · Grupo ' + (g.index + 1) : 'Asignado a mano' }}</span>
+                <span class="small bold">{{ h.student_code }} · {{ h.student_name }}</span></span>
+              <span class="chip" [class]="h.status === 'read' ? (h.confidence ?? '') : 'sin_datos'">{{ h.status === 'pending' ? 'Por leer' : h.status === 'read' ? h.confidence : 'Sin datos' }}</span>
+            </li>
+          } @empty { <li class="small muted">Aún no hay hojas de seguimiento para este grupo ({{ g.members }} alumnos).</li> }
+        </ul>
+        <div class="row end" style="margin-top: 14px">
+          @if (s()?.state?.counts && sheets().some(x => x.status === 'pending')) { <button class="b ghost" (click)="leer()">Leer con Gemini</button> }
+          <button class="b primary" (click)="sp.set(2)">Siguiente: revisar lectura →</button>
+        </div>
+      }
+
+      @if (sp() === 2) {
+        <div class="row between" style="margin-top: 16px">
+          <div><h3>Revisa la lectura del Grupo {{ g.index + 1 }}</h3><p class="small muted">Apruebas ejercicio por ejercicio. Los dudosos van primero; corrige lo leído si hace falta.</p></div>
+          <div class="row"><span class="small bold">{{ approvedItems() }} de {{ items().length }} aprobados</span>
+            @if (!g.reading_approved) { <button class="b ghost sm" (click)="aprobarAltas()">Aprobar los de confianza alta</button> }</div>
+        </div>
+        <div class="bar" style="margin-top: 8px" aria-hidden="true"><div [style.width.%]="items().length ? (approvedItems() / items().length) * 100 : 0"></div></div>
+        <div class="stack" style="margin-top: 12px; max-height: 640px; overflow-y: auto">
+          @for (h of sorted(); track h.id) {
+            <div class="card sm stack" style="gap: 8px">
+              <div class="row"><span class="bold">{{ h.student_code }}</span><span>{{ h.student_name }}</span>
+                <span class="small muted grow">{{ h.status === 'read' ? (h.responses.filter(r => r.item_approved).length + ' de ' + h.responses.length + ' aprobados') : 'Sin datos' }}</span></div>
+              @if (h.status !== 'read') { <p class="small muted">Sin datos: no rindió el seguimiento o la hoja no es legible. No hay ejercicios que aprobar.</p> }
+              @for (e of h.responses; track e.question_number) {
+                <div class="ej" [class.ok]="e.item_approved" [class.dud]="!e.item_approved && e.confidence !== 'Alta'">
+                  <span class="small bold" style="width: 160px">Ej. {{ e.question_number }} · {{ prompts()[e.question_number] }}</span>
+                  <label class="lbl" style="flex: 1 1 120px">Respuesta leída<input class="fld" [value]="e.final_answer ?? ''" [disabled]="g.reading_approved" #a (change)="corregir(h, e.question_number, 'answer', a.value)" /></label>
+                  <label class="lbl" style="flex: 1 1 200px">Tipo de procedimiento
+                    <select class="fld" [disabled]="g.reading_approved" #t (change)="corregir(h, e.question_number, 'procedure_type', t.value)">
+                      <option value="">{{ errorTypes()[e.teacher_procedure_type ?? e.procedure_type ?? ''] ?? '—' }} (leído)</option>
+                      @for (k of ['ok', 'suma', 'simpl', 'calc', 'sin']; track k) { <option [value]="k">{{ errorTypes()[k] }}</option> }
+                    </select>
+                  </label>
+                  <span class="chip" [class]="e.confidence">{{ e.confidence }}</span>
+                  @if (!g.reading_approved) {
+                    <button class="b sm" [class.primary]="!e.item_approved" [class.soft]="e.item_approved" (click)="toggleItem(h, e.question_number, !e.item_approved)" [attr.aria-pressed]="e.item_approved">{{ e.item_approved ? '✓ Aprobado' : 'Aprobar' }}</button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="foot">
+          <div>@if (blockers().length) { <ul class="blockers">@for (b of blockers().slice(0, 6); track $index) { <li>{{ b }}</li> }</ul> }</div>
+          @if (g.reading_approved) {
+            <span class="row"><span class="done-chip">✓ Lectura aprobada</span><button class="b ghost sm" (click)="store.undo('followup_reading:' + g.id)">Deshacer</button></span>
+          } @else {
+            <button class="b primary" (click)="aprobarLectura()" [attr.aria-disabled]="approvedItems() < items().length">Aprobar lectura del grupo</button>
+          }
+        </div>
+      }
+
+      @if (sp() === 3 && g.results; as r) {
+        <div class="row between" style="margin-top: 16px">
+          <div><h3>Resultados del Grupo {{ g.index + 1 }}</h3><p class="small muted">Comparado con el primer examen de cada alumno. La mejora observada no demuestra que la intervención la causó.</p></div>
+          <div class="panel stack" style="gap: 0"><span class="xs bold muted">Promedio del grupo ({{ r.paired }} pareados)</span><span style="font-size: 24px; font-weight: 800">{{ r.avg_before ?? '—' }} → {{ r.avg_now ?? '—' }}</span></div>
+        </div>
+        <div class="scroll-x" style="margin-top: 12px">
+          <table class="tbl" aria-label="Resultados del grupo">
+            <thead><tr><th>Alumno</th><th>Antes</th><th>Ahora</th><th>Cambio</th><th>Estado</th><th>Siguiente paso</th></tr></thead>
+            <tbody>
+              @for (x of r.rows; track x.code) {
+                <tr><td><b>{{ x.code }}</b> {{ x.name }}</td><td>{{ x.before ?? '—' }}</td><td>{{ x.now ?? '—' }}</td>
+                  <td class="bold" [style.color]="(x.delta ?? 0) > 0 ? 'var(--primary-dark)' : 'var(--muted)'">{{ signed(x.delta) }}</td>
+                  <td><span class="chip" [class]="x.category">{{ x.category === 'entendio' ? 'Entendió' : x.category === 'en_proceso' ? 'En proceso' : x.category === 'en_deficit' ? 'En déficit' : 'Sin datos' }}</span></td>
+                  <td class="small" [class.bold]="x.suggestion.startsWith('Pasa') || x.suggestion.startsWith('Vuelve')">{{ x.suggestion }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="foot">
+          <p class="small muted" style="max-width: 640px">Al aprobar, los alumnos que cambian de nivel quedan sugeridos en su nuevo grupo para la próxima sesión. Tú puedes moverlos después en Grupos.</p>
+          <div class="row">
+            <a class="b ghost sm" routerLink="/resumen" [queryParams]="{ sesion: s()?.id }">Ver en Resumen</a>
+            @if (g.results_approved) { <span class="done-chip">✓ Resultados aprobados</span><button class="b ghost sm" (click)="store.undo('followup_results:' + g.id)">Deshacer</button> }
+            @else { <button class="b primary" (click)="aprobarResultados()">Aprobar resultados del grupo</button> }
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

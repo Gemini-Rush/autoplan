@@ -1,0 +1,124 @@
+<main class="page">
+  <h1>Crear examen</h1>
+  <p class="lead">Elige el curso y el tema. AulaPlan arma el examen solo con tus PDF, cita la página de cada pregunta y pone un QR por alumno y por ejercicio, para que luego se asigne solo al subirlo.</p>
+  @if (error()) { <div class="notice bad" style="margin-top: 14px">{{ error() }}</div> }
+
+  <section class="card cols" style="margin-top: 20px">
+    <div class="stack" style="flex: 1 1 320px; max-width: 420px">
+      <label class="lbl">Curso
+        <select class="fld" #c (change)="setAula(+c.value)">
+          @for (a of aulas(); track a.id) { <option [value]="a.id" [selected]="a.id === cid()">{{ a.name }} · {{ a.course }}</option> }
+        </select>
+      </label>
+      <label class="lbl">Tema
+        <select class="fld" #t (change)="setTema(t.value)">
+          @for (s of aula()?.sessions ?? []; track s.id) { <option [value]="s.id" [selected]="s.id === form.session_id">{{ s.topic }}</option> }
+        </select>
+      </label>
+      <div role="group" aria-label="Tipo de examen" class="stack" style="gap: 6px">
+        <span class="small bold">Tipo de examen</span>
+        <div class="row" style="gap: 6px">
+          @for (k of tipos; track k[0]) { <button class="b sm ghost" (click)="form.kind = k[0]" [attr.aria-pressed]="form.kind === k[0]">{{ k[1] }}</button> }
+        </div>
+      </div>
+      <div class="row">
+        <label class="lbl" style="flex: 1 1 100px">Preguntas<input class="fld" type="number" min="1" max="20" [(ngModel)]="form.n_questions" /></label>
+        <label class="lbl" style="flex: 1 1 140px">Dificultad
+          <select class="fld" [(ngModel)]="form.difficulty"><option>Mixta</option><option>Básica</option><option>Intermedia</option><option>Avanzada</option></select>
+        </label>
+      </div>
+      <label class="lbl">Para quién
+        <select class="fld" [(ngModel)]="form.audience"><option>Aula completa</option><option>Grupo 1 · Refuerzo</option><option>Grupo 2 · Práctica</option><option>Grupo 3 · Avance</option><option>Alumnos sin nota (rezagados)</option></select>
+      </label>
+      <div class="stack" style="gap: 4px">
+        <span class="small bold">Sale de estos PDF del curso</span>
+        @for (p of docs(); track p.filename) { <span class="src">{{ p.filename }} · {{ p.pages }} págs.</span> }
+        @empty { <span class="src none">Este curso aún no tiene PDF. Súbelos en el paso 1 de una sesión.</span> }
+      </div>
+      <button class="b primary" (click)="generar()" [attr.aria-disabled]="busy()">{{ busy() ? 'Generando…' : current() ? 'Generar otra versión' : 'Generar examen' }}</button>
+      @if (log().length) {
+        <div class="panel stack" role="log" aria-live="polite" aria-label="Procesamiento de la IA" style="gap: 8px">
+          <div class="row between"><span class="small bold">Procesamiento de la IA</span>
+            <span class="chip" [class.warn]="busy()" [class.ok]="!busy()">{{ busy() ? 'Trabajando…' : 'Terminado' }}</span></div>
+          <ol class="list-reset stack" style="gap: 6px">
+            @for (l of log(); track $index) {
+              <li class="row" style="align-items: flex-start; gap: 8px">
+                <span class="chip" [class.ok]="l.status === 'ok'" [class.bad]="l.status === 'error'" [class.warn]="l.status === 'pending_approval' || l.status === 'running'">{{ l.status === 'ok' ? '✓' : l.status === 'error' ? '✗' : '…' }}</span>
+                <span class="stack grow" style="gap: 0"><span class="small bold">{{ l.title }}</span><span class="xs muted">{{ l.detail }}</span></span>
+              </li>
+            }
+          </ol>
+          <span class="xs muted">Cada mensaje corresponde a una herramienta que se ejecutó. Si una falla, se muestra el error real.</span>
+        </div>
+      }
+    </div>
+
+    <div class="stack" style="flex: 2 1 420px">
+      <div class="row between"><h2 style="font-size: 22px">Vista previa</h2>
+        <label class="row small" style="gap: 6px"><input type="checkbox" [checked]="clave()" (change)="clave.set(!clave())" />Mostrar clave de respuestas</label></div>
+      @if (current(); as e) {
+        <div class="prev">
+          <div class="prev-h">
+            <span class="stack" style="gap: 2px"><span>{{ e.classroom }} · Examen de {{ e.kind_label.toLowerCase() }}</span><span class="xs muted">{{ e.topic }}</span><span class="xs muted">Alumno: ______________________ · Fecha: ________</span></span>
+            <span class="chip" [class.ok]="e.status !== 'Borrador'" [class.warn]="e.status === 'Borrador'">{{ e.status }}</span>
+          </div>
+          <ol class="prev-b list-reset">
+            @for (q of e.content.items; track $index) {
+              <li class="item"><p><b>{{ $index + 1 }}.</b> {{ q.text }}</p>
+                <span class="row" style="gap: 8px"><span class="src" [class.none]="!q.page">{{ q.page ? 'Fuente: ' + q.document + ' · p. ' + q.page : 'Sin fuente en tus PDF' }}</span>
+                  @if (clave() && q.answer) { <span class="xs bold">Respuesta: {{ q.answer }}</span> }
+                  <span class="xs muted">QR ej. {{ $index + 1 }}</span></span></li>
+            }
+          </ol>
+        </div>
+        @for (w of e.warnings; track $index) { <div class="notice warn small">{{ w }}</div> }
+        <div class="panel row between">
+          <div class="row">
+            <button class="b ghost sm" (click)="mode.set(mode() === 'cambios' ? 'view' : 'cambios')" [attr.aria-pressed]="mode() === 'cambios'" [attr.aria-disabled]="e.status !== 'Borrador'">Pedir cambios</button>
+            <button class="b ghost sm" (click)="mode() === 'editar' ? mode.set('view') : abrirEditar()" [attr.aria-pressed]="mode() === 'editar'" [attr.aria-disabled]="e.status !== 'Borrador'">Editar a mano</button>
+          </div>
+          @if (e.status !== 'Borrador') { <span class="row"><span class="done-chip">✓ Examen aprobado</span><button class="b ghost sm" (click)="aprobar(false)">Deshacer</button></span> }
+          @else { <button class="b primary" (click)="aprobar(true)">Aprobar examen</button> }
+        </div>
+        @if (mode() === 'cambios') {
+          <label class="lbl">¿Qué quieres cambiar?<textarea class="fld" rows="3" [(ngModel)]="cambios" placeholder="Cambia la pregunta 3 por un problema con dinero y deja solo 3 preguntas."></textarea></label>
+          <div class="row end"><button class="b ghost sm" (click)="mode.set('view')">Cancelar</button><button class="b primary sm" (click)="generar(cambios)">Enviar pedido de cambios</button></div>
+        }
+        @if (mode() === 'editar') {
+          <label class="lbl">Edita las preguntas a mano («||» separa la respuesta)<textarea class="fld" rows="6" [(ngModel)]="editText"></textarea></label>
+          <div class="row end"><button class="b ghost sm" (click)="mode.set('view')">Cancelar</button><button class="b primary sm" (click)="guardar()">Guardar mis cambios</button></div>
+        }
+        <div class="row between"><h3>Descargar</h3>@if (e.status === 'Borrador') { <span class="small muted">Se activa al aprobar el examen</span> }</div>
+        <div class="row">
+          @for (d of [['pdf', 'PDF con QR', 'Una hoja por alumno'], ['key', 'Clave de respuestas', 'PDF para el docente'], ['docx', 'Word', 'Para editar en tu PC']]; track d[0]) {
+            <button class="dl" (click)="bajar(d[0])" [attr.aria-disabled]="e.status === 'Borrador'"><span class="stack" style="gap: 0"><span class="bold small">{{ d[1] }}</span><span class="xs muted">{{ d[2] }}</span></span></button>
+          }
+        </div>
+      } @else {
+        <div class="notice info">Genera un examen para verlo aquí. Si Gemini no está configurado, el registro lo dirá y no se inventa nada.</div>
+      }
+    </div>
+  </section>
+
+  <section class="card" style="margin-top: 20px" aria-labelledby="creados">
+    <div class="row between">
+      <h2 id="creados" style="font-size: 22px">Exámenes creados</h2>
+      <label class="row small" style="gap: 6px">Curso
+        <select class="fld" style="width: auto" #f (change)="filtro.set(f.value === 'todos' ? 'todos' : +f.value)">
+          <option value="todos">Todos</option>
+          @for (a of aulas(); track a.id) { <option [value]="a.id">{{ a.name }} · {{ a.course }}</option> }
+        </select>
+      </label>
+    </div>
+    <ul class="list-reset stack" style="gap: 6px; margin-top: 10px">
+      @for (e of lista(); track e.id) {
+        <li class="line">
+          <span class="grow stack" style="gap: 0"><span class="bold small">{{ e.topic }}</span><span class="xs muted">{{ e.classroom }} · {{ e.kind_label }} · {{ e.created_at }}</span></span>
+          <span class="chip" [class.ok]="e.status !== 'Borrador'" [class.warn]="e.status === 'Borrador'">{{ e.status }}</span>
+          <button class="b ghost sm" (click)="current.set(e)">Abrir</button>
+          <button class="b ghost sm" (click)="duplicar(e)">Duplicar</button>
+        </li>
+      } @empty { <li class="small muted">Todavía no hay exámenes creados.</li> }
+    </ul>
+  </section>
+</main>

@@ -1,0 +1,5 @@
+period,classroom_code,skill_id,evaluated_n,mastery_n,paired_n,baseline_mastery_n,followup_mastery_n,planned_minutes,threshold_version
+2026-10,1B,ES_MEDIA,18,14,18,14,16,90,v1
+2026-10,1B,ES_MODA,18,6,18,6,11,90,v1
+2026-10,1B,ES_MEDIANA,18,1,18,1,4,90,v1
+2026-10,1B,ES_INTERP,18,1,18,1,2,90,v1

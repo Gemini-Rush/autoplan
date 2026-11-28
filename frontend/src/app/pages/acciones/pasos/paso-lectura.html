@@ -1,0 +1,100 @@
+<div class="head">
+  <div>
+    <h2>2. Revisa la lectura</h2>
+    <p class="lead">Gemini leyó cada hoja y dice qué tan seguro está. Empieza por las dudosas. Si no hay evidencia, queda como «Sin datos»; no se inventa una nota.</p>
+  </div>
+  <span class="apr">Aprobación 1 de 3</span>
+</div>
+
+@if (!real().length) {
+  <div class="notice info">Todavía no hay hojas. Súbelas en el paso 1.</div>
+} @else {
+  <div class="cols">
+    <div class="stack" style="flex: 1 1 240px; gap: 8px">
+      <h3>Hojas · dudosas primero</h3>
+      <ul class="list-reset stack" style="gap: 6px">
+        @for (h of lista(); track h.id) {
+          <li>
+            <button class="pick" (click)="pick(h.id)" [attr.aria-pressed]="sel()?.id === h.id">
+              <span class="stack" style="gap: 0"><span class="bold small">{{ h.student_code ?? 'Sin alumno' }}</span><span class="xs muted">{{ h.student_name ?? 'Asígnalo en el paso 1' }}</span></span>
+              <span class="chip" [class]="h.status === 'sin_datos' || h.status === 'rejected' ? 'sin_datos' : (h.confidence ?? 'sin_datos')">{{ h.status === 'pending' ? 'Por leer' : (h.status === 'sin_datos' ? 'Sin datos' : h.confidence) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (restantes() > 0) {
+        <button class="b sm ghost" (click)="showAll.set(true)">y {{ restantes() }} hojas más con confianza alta</button>
+      }
+    </div>
+
+    @if (sel(); as h) {
+      <div class="stack" style="flex: 1 1 280px">
+        <h3>Foto de la hoja {{ h.student_code }} · {{ h.student_name }}</h3>
+        @if (h.has_image) {
+          <img class="photo" [src]="img(h)" [alt]="'Foto preparada (sin nombre) de la hoja de ' + (h.student_code ?? 'alumno sin asignar')" />
+        } @else {
+          <div class="paper stack" style="gap: 6px" [style.filter]="h.status === 'sin_datos' ? 'blur(3px)' : null" role="img" aria-label="Recreación de la hoja a partir del dataset de demo">
+            @for (r of h.responses.slice(0, 8); track r.question_number) {
+              <div>{{ r.question_number }}) {{ prompts()[r.question_number] }} → {{ r.teacher_answer ?? r.observed_answer ?? '¿?' }}</div>
+            }
+          </div>
+          <p class="xs muted">{{ h.source === 'demo_dataset' ? 'Dataset de demo: no hay foto real de esta hoja.' : 'La hoja no tiene imagen.' }}</p>
+        }
+        @if (h.quality && !h.quality.ok) { <div class="notice bad small">{{ h.quality.reasons.join(' ') }}</div> }
+      </div>
+
+      <div class="stack" style="flex: 1 1 340px">
+        <h3>Texto leído</h3>
+        @if (h.status === 'sin_datos') {
+          <div class="notice warn">Esta hoja está marcada «Sin datos»: no recibe nota ni entra a los grupos.</div>
+        }
+        <div class="stack" style="gap: 6px; max-height: 520px; overflow-y: auto; padding-right: 4px">
+          @for (r of h.responses; track r.question_number) {
+            <div class="line" [class.dud]="r.confidence !== 'Alta' || r.evidence_status === 'illegible'">
+              <span class="qn">{{ r.question_number }}</span>
+              <input class="fld" style="flex: 1 1 110px; width: auto" type="text" [attr.aria-label]="'Lectura de la pregunta ' + r.question_number"
+                     [value]="r.final_answer ?? ''" [disabled]="approved()" (input)="edit(r.question_number, 'answer', $any($event.target).value)" />
+              <select class="fld" style="flex: 1 1 150px; width: auto" [attr.aria-label]="'Procedimiento de la pregunta ' + r.question_number" [disabled]="approved()"
+                      (change)="edit(r.question_number, 'procedure_type', $any($event.target).value)">
+                <option value="">{{ errorTypes()[r.teacher_procedure_type ?? r.procedure_type ?? ''] ?? 'Procedimiento' }} (leído)</option>
+                @for (k of errorKeys(); track k) { <option [value]="k">{{ errorTypes()[k] }}</option> }
+              </select>
+              <span class="chip" [class]="r.confidence">{{ r.evidence_status === 'illegible' ? 'Ilegible' : r.confidence }}</span>
+              @if (r.teacher_answer !== null || r.teacher_procedure_type) { <span class="xs bold" style="color: var(--primary-dark)">Corregido</span> }
+            </div>
+          }
+        </div>
+        @if (!approved()) {
+          <div class="row">
+            <button class="b primary" (click)="guardar()">Guardar corrección</button>
+            @if (h.status === 'sin_datos') {
+              <button class="b ghost" (click)="sinDatos(h, false)">Quitar «Sin datos»</button>
+            } @else {
+              <button class="b ghost" (click)="sinDatos(h, true)">Marcar «Sin datos»</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
+
+<div class="foot">
+  <div class="stack" style="gap: 4px; max-width: 640px">
+    <p class="small muted">{{ dudosas().length }} hojas tenían confianza media, baja o sin datos. Cuando estés conforme, aprueba la lectura para calcular las notas.</p>
+    @if (blockers().length) {
+      <ul class="blockers">@for (b of blockers().slice(0, 8); track $index) { <li>{{ b }}</li> }</ul>
+    }
+  </div>
+  <div class="row">
+    @if (s()?.state?.counts?.pending) {
+      <button class="b ghost" (click)="leer()" [attr.aria-disabled]="busy()">Leer pendientes con Gemini</button>
+    }
+    @if (approved()) {
+      <span class="done-chip">✓ Lectura aprobada</span>
+      <button class="b ghost sm" (click)="store.undo('reading')">Deshacer</button>
+    } @else {
+      <button class="b primary" (click)="aprobar()" [attr.aria-disabled]="busy()">Aprobar lectura</button>
+    }
+  </div>
+</div>

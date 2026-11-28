@@ -1,0 +1,84 @@
+<main class="page" style="padding-top: 36px">
+  <div class="row between" style="align-items: flex-end; gap: 16px">
+    <div>
+      <h1 style="font-size: 36px">Mis aulas</h1>
+      <p class="lead" style="font-size: 17px; max-width: 620px; margin-top: 8px">
+        Cada aula sigue el mismo camino: subir, leer, agrupar, planificar, crear material y medir si mejoraron. Tú decides en cada paso importante.
+      </p>
+    </div>
+    <div class="row">
+      <button class="b ghost" (click)="nueva('aula')">Nueva aula</button>
+      <button class="b primary" (click)="nueva('sesion')" [attr.aria-disabled]="!aulas().length">Nueva sesión</button>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top: 28px; gap: 10px">
+    <span id="agr" class="small bold" style="color: var(--ink-2)">Agrupar aulas por</span>
+    <div role="group" aria-labelledby="agr" class="row" style="gap: 6px">
+      @for (o of agrOpts; track o[0]) {
+        <button class="pill" (click)="agrupar.set(o[0])" [attr.aria-pressed]="agrupar() === o[0]">{{ o[1] }}</button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) { <p class="muted" style="margin-top: 24px">Cargando aulas…</p> }
+  @if (error()) { <div class="notice bad" role="alert" style="margin-top: 24px">{{ error() }}</div> }
+  @if (!loading() && !error() && !vistas().length) {
+    <div class="notice info" style="margin-top: 24px">Aún no tienes aulas con sesiones. Crea un aula y una sesión, o carga el dataset de demo (ver README).</div>
+  }
+
+  @for (g of grupos(); track g.titulo) {
+    <section style="margin-top: 20px">
+      @if (g.titulo) {
+        <h2 class="row" style="font-size: 19px; margin-bottom: 12px; gap: 10px">{{ g.titulo }}
+          <span class="count">{{ g.aulas.length }} {{ g.aulas.length === 1 ? 'aula' : 'aulas' }}</span></h2>
+      }
+      <div class="grid">
+        @for (a of g.aulas; track a.c.id) {
+          <article class="aula">
+            <div class="row between" style="align-items: flex-start">
+              <div>
+                <h2 style="font-size: 26px; letter-spacing: -0.3px">{{ a.c.name }}</h2>
+                <p class="muted" style="margin-top: 2px; font-size: 15px">{{ a.c.course }} · {{ a.c.students }} alumnos · Turno {{ a.c.shift }}</p>
+              </div>
+              <span class="chip lg" [class]="a.chip">{{ a.estado }}</span>
+            </div>
+            <span class="xs bold muted" style="font-size: 13px; margin-bottom: -8px">Línea de tiempo: {{ a.sel.topic }}</span>
+            <ol class="list-reset timeline" [attr.aria-label]="'Ciclo de la sesión ' + a.sel.topic">
+              @for (d of a.dots; track d.k; let last = $last) {
+                <li>
+                  @if (!last) { <span aria-hidden="true" class="line" [class.done]="d.done"></span> }
+                  <span class="tdot" [class.done]="d.done" [class.cur]="d.cur">{{ d.done ? '✓' : d.k }}</span>
+                  <span class="tlab" [class.cur]="d.cur">{{ d.nombre }}</span>
+                  <span class="tdate" [class.cur]="d.cur" [class.done]="d.done">{{ d.fecha }}</span>
+                </li>
+              }
+            </ol>
+            <div class="panel" style="font-size: 15px; line-height: 1.45; color: var(--ink-2)">{{ a.sel.state.message }}</div>
+            <div>
+              <h3 class="caps">Sesiones · elige una para ver su línea de tiempo</h3>
+              <ul class="list-reset">
+                @for (s of a.c.sessions; track s.id; let i = $index) {
+                  <li class="ses">
+                    <button class="ses-pick" (click)="pick(a.c.id, i)" [attr.aria-pressed]="s.id === a.sel.id">
+                      <span class="radio" [class.on]="s.id === a.sel.id" aria-hidden="true"></span>
+                      <span class="stack" style="gap: 2px; text-align: left; min-width: 0">
+                        <span style="font-size: 15px">{{ s.topic }}</span>
+                        <span class="xs bold" [style.color]="s.state.step === 7 ? 'var(--muted)' : 'var(--primary-dark)'">{{ s.state.step === 7 ? 'Cerrada' : 'En curso' }} · {{ s.exam_date ? s.exam_date.slice(8, 10) + '/' + s.exam_date.slice(5, 7) : '' }}</span>
+                      </span>
+                    </button>
+                    <a class="b sm" [class.soft]="s.state.step !== 7" [class.ghost]="s.state.step === 7" [routerLink]="link(s)" [queryParams]="s.state.step === 7 ? { sesion: s.id } : {}">{{ s.state.step === 7 ? 'Revisar sesión' : 'Abrir' }}</a>
+                  </li>
+                }
+              </ul>
+            </div>
+            <div class="row" style="margin-top: auto">
+              <a class="b primary" [routerLink]="a.cta.link" [queryParams]="a.cta.query ?? {}">{{ a.cta.label }}</a>
+              <a class="b ghost" routerLink="/resumen" [queryParams]="{ sesion: a.sel.id }">Ver resumen del aula</a>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

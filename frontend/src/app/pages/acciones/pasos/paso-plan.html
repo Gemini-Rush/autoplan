@@ -1,0 +1,96 @@
+<h2>4. Plan de tiempo por grupo</h2>
+<p class="lead" style="max-width: 900px">
+  Todo pasa después del examen: con los grupos ya aprobados, programas las clases de refuerzo hasta el examen de seguimiento. En cada clase el
+  tiempo se reparte entre los grupos. Hay un solo docente, así que nunca está con dos grupos a la vez: mientras unos trabajan contigo, los demás practican solos.
+</p>
+
+@if (!groupsApproved()) {
+  <div class="notice info" style="margin-top: 16px">Aprueba los grupos en el paso 3 para planificar.</div>
+} @else {
+  <h3 style="margin-top: 20px; margin-bottom: 10px">Cronograma después del examen</h3>
+  <ol class="tl" aria-label="Cronograma después del examen">
+    @for (c of timeline(); track $index) {
+      <li [class.done]="c.state === 'done'" [class.cur]="c.state === 'cur'">
+        <span class="xs bold muted">{{ c.date ? shortDate(c.date, false) : 'Por definir' }}</span>
+        <span class="small bold">{{ c.title }}</span>
+        <span class="xs bold" [style.color]="c.state === 'done' ? 'var(--primary)' : 'var(--muted)'">{{ c.state === 'done' ? '✓ ' : '' }}{{ c.tag }}</span>
+      </li>
+    }
+  </ol>
+
+  <div class="panel stack" style="margin-top: 16px">
+    <div class="row between">
+      <span class="bold">Generar plan de tiempo · {{ form.label }}</span>
+      @if (last(); as p) { <span class="chip" [class.ok]="p.valid" [class.bad]="p.status === 'INFEASIBLE'" [class.warn]="p.status === 'UNKNOWN'">OR-Tools: {{ status(p) }}</span> }
+    </div>
+    <div class="row" style="align-items: flex-end">
+      <label class="lbl" style="flex: 1 1 160px">Fecha de la clase<input class="fld" type="date" [(ngModel)]="form.class_date" /></label>
+      <label class="lbl" style="flex: 1 1 130px">Duración (minutos)<input class="fld" type="number" min="5" max="240" [(ngModel)]="form.duration_minutes" /></label>
+      <label class="lbl" style="flex: 1 1 160px">Mínimo con el docente por grupo<input class="fld" type="number" min="0" [(ngModel)]="form.min_minutes" /></label>
+      <label class="lbl" style="flex: 1 1 120px">Cierre (min)<input class="fld" type="number" min="0" [(ngModel)]="form.closing_minutes" /></label>
+      <label class="lbl" style="flex: 1 1 240px">Prioridad
+        <select class="fld" [(ngModel)]="form.priority_mode"><option value="need">Más tiempo a quien más lo necesita</option><option value="even">Repartir más parejo</option></select>
+      </label>
+      <button class="b primary" (click)="generar()" [attr.aria-disabled]="busy()">{{ busy() ? 'Calculando…' : vigente() ? 'Volver a calcular' : 'Generar plan' }}</button>
+    </div>
+  </div>
+
+  @if (last(); as p) {
+    @if (p.status === 'INFEASIBLE') {
+      <div class="notice bad stack" style="margin-top: 16px; align-items: flex-start" role="alert">
+        <span class="bold">El solver no encontró un horario que cumpla todo.</span>
+        <span>{{ p.result.conflict }}</span>
+        <span class="small">No se inventa un horario ni se cambian prioridades sin tu permiso. Ajusta la duración o el mínimo, o pide al agente que te proponga un ajuste.</span>
+        @if (vigente()) { <span class="small">Sigue vigente el plan anterior de {{ vigente()!.request.duration_minutes }} min.</span> }
+      </div>
+    }
+    @for (w of p.result.warnings; track $index) { <div class="notice warn" style="margin-top: 10px">{{ w }}</div> }
+  }
+
+  <div class="card sm stack" style="margin-top: 16px">
+    <span class="bold">Pedir al agente (function calling)</span>
+    <p class="small muted">El agente decide cuándo llamar a <code>optimize_schedule</code>; si es inviable, explica el conflicto y pide autorización antes de cambiar condiciones.</p>
+    <textarea class="fld" rows="2" [(ngModel)]="pedido" aria-label="Pedido al agente"></textarea>
+    <div class="row end"><button class="b ghost" (click)="agente()" [attr.aria-disabled]="busy()">Enviar al agente</button></div>
+    @if (agentMsg()) { <div class="notice info">{{ agentMsg() }}</div> }
+  </div>
+
+  @if (shown(); as p) {
+    <h3 style="margin-top: 22px">Horario · {{ p.request.duration_minutes }} min</h3>
+    <div class="stack" style="margin-top: 10px; gap: 8px">
+      <div class="ticks" aria-hidden="true">@for (t of ticks(); track t) { <span [style.left.%]="pct(t, p)">{{ t }}</span> }</div>
+      @for (g of p.result.groups; track g.group_id) {
+        <div class="stack" style="gap: 4px">
+          <span class="small bold row" style="gap: 6px"><span class="dot" [style.background]="colors[(g.index ?? 0) % 4]"></span>Grupo {{ (g.index ?? 0) + 1 }} · {{ g.name }}</span>
+          <div class="sched">
+            @for (b of blocks(p, g.group_id); track $index) {
+              <div class="blk" [class]="b.kind" [style.left.%]="pct(b.start, p)" [style.width]="'calc(' + pct(b.end - b.start, p) + '% - 4px)'">
+                {{ b.kind === 'docente' ? 'Con el docente' : b.kind === 'autonomo' ? 'Trabajo autónomo' : 'Cierre' }}
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <h3 style="margin-top: 22px">Tiempo por grupo y por qué</h3>
+    <div class="cols" style="margin-top: 10px">
+      @for (g of p.result.groups; track g.group_id) {
+        <article class="gcard">
+          <span class="row bold" style="gap: 8px"><span class="dot" [style.background]="colors[(g.index ?? 0) % 4]"></span>Grupo {{ (g.index ?? 0) + 1 }} · {{ g.name }}</span>
+          <div class="row" style="align-items: baseline; gap: 6px"><span style="font-size: 28px; font-weight: 800">{{ g.teacher_minutes }} min</span><span class="small muted">con el docente · {{ g.autonomous_minutes }} min autónomo</span></div>
+          <div class="bar" style="display: flex; height: 10px" aria-hidden="true"><div [style.width.%]="(g.teacher_minutes / p.request.duration_minutes) * 100"></div><div style="background: #C9BFB0" [style.width.%]="(g.autonomous_minutes / p.request.duration_minutes) * 100"></div></div>
+          <div><span class="xs bold muted">Por qué este tiempo</span><ul style="margin: 4px 0 0; padding-left: 18px" class="small">@for (r of g.reasons; track $index) { <li>{{ r }}</li> }</ul></div>
+          <div class="small"><b>Mientras trabaja solo:</b> {{ g.autonomous_activity }}</div>
+        </article>
+      }
+    </div>
+
+    <h3 style="margin-top: 22px">Restricciones verificadas (validate_schedule)</h3>
+    <ul class="list-reset stack" style="gap: 6px; margin-top: 8px">
+      @for (c of p.result.checks; track c.name) {
+        <li class="line"><span class="chip" [class.ok]="c.ok" [class.bad]="!c.ok">{{ c.ok ? '✓' : '✗' }}</span><span class="bold small">{{ c.name }}</span><span class="small muted">{{ c.detail }}</span></li>
+      }
+    </ul>
+  }
+}

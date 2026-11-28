@@ -1,0 +1,25 @@
+# Secretos
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Datos generados en tiempo de ejecución
+backend/aulaplan.db
+backend/storage/
+*.db
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+
+# Sistema
+.DS_Store

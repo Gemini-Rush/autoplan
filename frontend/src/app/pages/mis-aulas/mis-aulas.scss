@@ -1,0 +1,23 @@
+.pill { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 999px; box-sizing: border-box; color: var(--ink); background: #fff; border: 1px solid #CFC5B7; }
+.pill[aria-pressed='true'] { background: var(--mint); border: 2px solid var(--primary); color: var(--primary-dark); }
+.count { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--sand-2); padding: 3px 10px; border-radius: 999px; }
+.grid { display: flex; flex-wrap: wrap; gap: 20px; }
+.aula { flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.timeline { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.timeline li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.line { position: absolute; top: 14px; left: 50%; width: calc(100% + 6px); height: 3px; border-radius: 2px; background: var(--border); }
+.line.done { background: var(--primary); }
+.tdot { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; box-sizing: border-box; background: var(--sand-2); color: var(--muted); }
+.tdot.done { background: var(--primary); color: #fff; }
+.tdot.cur { background: #fff; color: var(--primary); border: 3px solid var(--primary); }
+.tlab { font-size: 12px; line-height: 1.2; color: var(--muted); }
+.tlab.cur { font-weight: 700; color: var(--primary-dark); }
+.tdate { font-size: 11px; line-height: 1.2; font-weight: 600; color: var(--muted-2); }
+.tdate.done { color: var(--ink-2); }
+.tdate.cur { color: var(--primary-dark); }
+.caps { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
+.ses { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 6px 0; border-top: 1px solid var(--border-3); }
+.ses-pick { flex: 1 1 220px; min-width: 0; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 6px 10px; min-height: 48px; border-radius: 12px; box-sizing: border-box; color: var(--ink); background: transparent; border: 2px solid transparent; }
+.ses-pick[aria-pressed='true'] { background: var(--mint-2); border-color: var(--primary); }
+.radio { flex: none; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--field); background: #fff; }
+.radio.on { border: 5px solid var(--primary); }

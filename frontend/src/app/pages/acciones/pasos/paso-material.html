@@ -1,0 +1,163 @@
+<div class="head">
+  <div>
+    <h2>5. Crea el material</h2>
+    <p class="lead">Todo sale de tus PDF y cada ítem indica la página de donde viene. Pide cambios, edítalo a mano o úsalo tal cual.</p>
+  </div>
+  <span class="apr">Aprobación 3 de 3</span>
+</div>
+
+@if (!s()?.state?.approvals?.['groups']) {
+  <div class="notice info">Aprueba los grupos para crear material por grupo.</div>
+} @else {
+  <div class="cols">
+    <div class="stack" style="flex: 1 1 300px; max-width: 380px">
+      <label class="lbl">Para quién
+        <select class="fld" #g (change)="setGroup(g.value)">
+          <option value="">Aula completa</option>
+          @for (gr of groups(); track gr.id) { <option [value]="gr.id" [selected]="gr.id === groupId()">Grupo {{ gr.index + 1 }} · {{ gr.name }}</option> }
+        </select>
+      </label>
+      <div role="group" aria-label="Tipo de material" class="stack" style="gap: 6px">
+        <span class="small bold">Tipo de material</span>
+        @for (t of principales; track t[0]) {
+          <button class="tipo" (click)="pickKind(t[0])" [attr.aria-pressed]="kind() === t[0]">{{ t[1] }}</button>
+        }
+        <button class="tipo" [matMenuTriggerFor]="masMenu" [attr.aria-pressed]="enMas()">Más{{ enMas() ? ': ' + kindLabel() : '' }} ▾</button>
+        <mat-menu #masMenu="matMenu">
+          @for (t of mas; track t[0]) { <button mat-menu-item (click)="pickKind(t[0])">{{ t[1] }}</button> }
+        </mat-menu>
+      </div>
+      <div class="panel stack" style="gap: 8px">
+        <label class="row small bold" style="gap: 8px"><input type="checkbox" [checked]="accessible()" (change)="accessible.set(!accessible())" />Versión accesible para alumnos ciegos o con baja visión</label>
+        @if (accessible()) {
+          <div class="stack small" style="gap: 4px; padding-left: 24px">
+            <span>· Audio que describe cada paso</span><span>· Texto alternativo en gráficos</span><span>· Letra grande y alto contraste</span>
+          </div>
+        }
+      </div>
+      @if (kind() === 'audio') {
+        <label class="lbl">Velocidad de la voz
+          <select class="fld" [(ngModel)]="voz"><option>Normal</option><option>Lenta</option><option>Rápida</option></select>
+        </label>
+        <p class="xs muted">La voz depende de lo habilitado en la cuenta (TTS por comprobar). Si no hay, queda el guion descargable.</p>
+      }
+      <div class="stack" style="gap: 4px">
+        <span class="small bold">Sale de estos PDF de la sesión</span>
+        @for (p of pdfs(); track p.id) { <span class="src">{{ p.filename }} · {{ p.pages }} págs.</span> }
+        @empty { <span class="src none">Sin PDF: súbelos en el paso 1</span> }
+      </div>
+      @if (generating()) {
+        <mat-progress-bar mode="indeterminate" />
+        <div class="row"><span class="small">Generando con Gemini desde tus PDF…</span><button class="b ghost sm" (click)="cancelar()">Cancelar generación</button></div>
+      } @else {
+        <button class="b primary" (click)="generar()">{{ matching().length ? 'Generar otra versión' : 'Generar ' + kindLabel().toLowerCase() }}</button>
+      }
+      @if (error()) {
+        <div class="notice bad small" role="alert">{{ error() }} <button class="b ghost sm" (click)="generar()">Reintentar</button></div>
+      }
+    </div>
+
+    <div class="stack" style="flex: 2 1 420px">
+      <div class="row between">
+        <h3>Vista previa</h3>
+        @if (matching().length > 1) {
+          <label class="row small" style="gap: 6px">Versión
+            <select class="fld" style="width: auto" #v (change)="viewId.set(+v.value)">
+              @for (m of matching(); track m.id) { <option [value]="m.id" [selected]="m.id === current()?.id">v{{ m.version }} · {{ m.origin === 'manual' ? 'editada' : m.origin === 'demo_dataset' ? 'demo' : 'Gemini' }}{{ m.status === 'approved' ? ' · aprobada' : '' }}</option> }
+            </select>
+          </label>
+        }
+      </div>
+      @if (current(); as c) {
+        <div class="prev">
+          <div class="prev-h"><span>{{ c.content.title || c.label }} · Para: {{ c.audience }} · v{{ c.version }}</span>
+            <span class="row" style="gap: 6px">@if (c.accessible) { <span class="chip blue">Versión accesible</span> }
+              @if (c.origin === 'demo_dataset') { <span class="chip">Dataset de demo</span> }
+              <span class="chip" [class.ok]="c.status === 'approved'" [class.warn]="c.status !== 'approved'">{{ c.status === 'approved' ? 'Aprobado' : 'Por aprobar' }}</span></span>
+          </div>
+          <div class="prev-b">
+            @if (c.kind === 'infografia') {
+              <div class="info3" [class.hc]="c.accessible" role="img" [attr.aria-label]="c.content.alt_text ?? 'Infografía'">
+                @for (k of c.content.key_ideas; track $index) { <div><div class="num">{{ $index + 1 }}</div><p>{{ k }}</p></div> }
+              </div>
+              @if (c.content.alt_text) { <div class="panel"><span class="xs bold muted">Texto alternativo (lo lee el lector de pantalla)</span><p class="small">{{ c.content.alt_text }}</p></div> }
+            }
+            @if (c.kind === 'audio' && c.content.audio_script) {
+              <div class="panel"><span class="xs bold muted">Guion del audio</span><p style="font-size: 16px; line-height: 1.6">«{{ c.content.audio_script }}»</p></div>
+            }
+            @for (i of c.content.items; track $index) {
+              <div class="item">
+                <p>{{ i.text }}</p>
+                @if (i.answer) { <span class="xs muted">Respuesta: {{ i.answer }}
+                  @if (i.verified === true) { <b style="color: var(--primary-dark)">· verificada con código</b> }
+                  @if (i.verified === false) { <b style="color: var(--bad-fg)">· no coincide con la cuenta</b> }</span> }
+                <span class="src" [class.none]="!i.page">{{ fuente(i) }}</span>
+              </div>
+            }
+            @for (w of c.warnings; track $index) { <div class="notice warn small">{{ w }}</div> }
+          </div>
+        </div>
+
+        <div class="panel row between">
+          <div role="group" aria-label="Ajustar el material" class="row">
+            <button class="b ghost sm" (click)="mode.set(mode() === 'cambios' ? 'view' : 'cambios')" [attr.aria-pressed]="mode() === 'cambios'" [attr.aria-disabled]="c.status === 'approved'">Pedir cambios</button>
+            <button class="b ghost sm" (click)="mode() === 'editar' ? mode.set('view') : abrirEditar()" [attr.aria-pressed]="mode() === 'editar'" [attr.aria-disabled]="c.status === 'approved'">Editar a mano</button>
+            @if (previous()) { <button class="b ghost sm" (click)="mode.set(mode() === 'comparar' ? 'view' : 'comparar')" [attr.aria-pressed]="mode() === 'comparar'">Comparar versiones</button> }
+          </div>
+          @if (c.status === 'approved') {
+            <span class="row"><span class="done-chip">✓ Material aprobado</span><button class="b ghost sm" (click)="desaprobar(c)">Deshacer</button></span>
+          } @else {
+            <button class="b primary" (click)="aprobar()">Usar este material</button>
+          }
+        </div>
+
+        @if (mode() === 'cambios' && c.status !== 'approved') {
+          <div class="stack">
+            <label class="lbl">¿Qué quieres cambiar?<textarea class="fld" rows="3" [(ngModel)]="cambios" placeholder="Hazlo más corto y usa ejemplos de la tienda del barrio."></textarea></label>
+            <div class="row end"><button class="b ghost sm" (click)="mode.set('view')">Cancelar</button><button class="b primary sm" (click)="generar(cambios, c)">Enviar pedido de cambios</button></div>
+          </div>
+        }
+        @if (mode() === 'editar' && c.status !== 'approved') {
+          <div class="stack">
+            <label class="lbl">Edita el texto a mano (un ítem por línea; «||» separa la respuesta)<textarea class="fld" rows="8" [(ngModel)]="editText"></textarea></label>
+            <div class="row end"><button class="b ghost sm" (click)="mode.set('view')">Cancelar</button><button class="b primary sm" (click)="guardarEdicion()">Guardar mis cambios</button></div>
+          </div>
+        }
+        @if (mode() === 'comparar' && previous(); as p) {
+          <div class="cols">
+            <div class="stack" style="flex: 1 1 260px"><span class="small bold">Antes · v{{ p.version }}</span>@for (i of p.content.items; track $index) { <div class="item small">{{ i.text }}</div> }</div>
+            <div class="stack" style="flex: 1 1 260px"><span class="small bold">Ahora · v{{ c.version }}</span>@for (i of c.content.items; track $index) { <div class="item small">{{ i.text }}</div> }</div>
+          </div>
+        }
+
+        <div class="stack">
+          <div class="row between"><h3>Descargar</h3>@if (c.status !== 'approved') { <span class="small muted">Se activa al aprobar el material</span> }</div>
+          <div class="row">
+            @for (d of c.downloads; track d.format) {
+              <button class="dl" (click)="bajar(c, d.format)" [attr.aria-disabled]="c.status !== 'approved'">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3 V12 M5 8 L9 12 L13 8 M3 15 H15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" /></svg>
+                <span class="stack" style="gap: 0"><span class="bold small">{{ d.title }}</span><span class="xs muted">{{ d.sub }}</span></span>
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="notice info">Aún no hay {{ kindLabel().toLowerCase() }} para {{ audience() }}. Genéralo desde tus PDF.</div>
+      }
+    </div>
+  </div>
+
+  <section style="margin-top: 26px">
+    <h3>Lo creado</h3>
+    <ul class="list-reset stack" style="gap: 6px; margin-top: 8px">
+      @for (m of library(); track m.id) {
+        <li class="line">
+          <span class="grow stack" style="gap: 0"><span class="bold small">{{ m.label }} v{{ m.version }} · {{ m.audience }}</span><span class="xs muted">{{ m.created_at.slice(0, 10) }} · {{ sources(m) || 'sin fuente' }}</span></span>
+          <span class="chip" [class.ok]="m.status === 'approved'">{{ m.status === 'approved' ? 'Aprobado' : 'Borrador' }}</span>
+          <button class="b ghost sm" (click)="ver(m)">Ver</button>
+          <button class="b ghost sm" (click)="bajar(m, m.downloads[0].format)" [attr.aria-disabled]="m.status !== 'approved'">Descargar</button>
+        </li>
+      } @empty { <li class="small muted">Todavía no creaste material en esta sesión.</li> }
+    </ul>
+  </section>
+}

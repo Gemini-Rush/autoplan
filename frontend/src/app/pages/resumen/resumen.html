@@ -1,0 +1,187 @@
+<main class="page">
+  <div class="row between" style="align-items: flex-end; gap: 16px">
+    <div>
+      <h1>Resumen del aula</h1>
+      <p class="lead">¿Qué pasó? Indicadores por alumno, por tema y por curso. Todos se calculan con código sobre resultados aprobados, nunca con la IA.</p>
+    </div>
+    <div class="row" style="align-items: flex-end">
+      <label class="lbl">Aula
+        <select class="fld" #a (change)="setAula(a.value)">
+          @for (c of aulas(); track c.id) { <option [value]="c.id" [selected]="c.id === aula()?.id">{{ c.name }} · {{ c.course }}</option> }
+        </select>
+      </label>
+      <label class="lbl">Sesión
+        <select class="fld" #s (change)="setSession(+s.value)">
+          @for (x of aula()?.sessions ?? []; track x.id) { <option [value]="x.id" [selected]="x.id === sid()">{{ x.topic }}</option> }
+        </select>
+      </label>
+      <button class="b primary" (click)="exportar()" [attr.aria-disabled]="!data()?.ready">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3 V12 M5 8 L9 12 L13 8 M3 15 H15" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" /></svg>
+        Exportar informe institucional
+      </button>
+    </div>
+  </div>
+
+  @if (exportado()) {
+    <div class="notice ok" role="status" style="margin-top: 16px">
+      <span class="bold">✓ Listo: CSV agregado por habilidad con su diccionario de indicadores (docs/kpis.md).</span>
+      <span class="small">Solo datos agregados por habilidad: sin nombres, fotos ni registros individuales.</span>
+    </div>
+  }
+  @if (error()) { <div class="notice bad" style="margin-top: 16px">{{ error() }}</div> }
+
+  @if (data(); as d) {
+    @if (!d.ready) {
+      <div class="notice info" style="margin-top: 20px">{{ d.message }}</div>
+    } @else {
+      <section class="card" style="margin-top: 20px" aria-labelledby="k1">
+        <div class="row between">
+          <h2 id="k1" style="font-size: 22px">Indicadores del aula</h2>
+          <span class="small muted">{{ d.classroom }} · {{ d.registered }} registrados · umbral de dominio: nota {{ d.threshold }} ({{ d.threshold_version }})</span>
+        </div>
+        <div class="kpis">
+          @for (k of d.kpis; track k.key) {
+            <div class="kpi">
+              <span class="xs bold muted">{{ k.title }}</span>
+              <span class="kv" [style.color]="kpiColor(k.key)">{{ k.value }}</span>
+              <span class="small bold">{{ k.key === 'top_error' ? k.definition : (k.num ?? '—') + ' de ' + (k.den ?? '—') }}</span>
+              <span class="xs muted">{{ k.key === 'top_error' ? 'Alumnos con ese error, primer examen.' : k.definition }}</span>
+            </div>
+          }
+        </div>
+        <div class="stack" style="margin-top: 18px; gap: 8px">
+          <div class="row between"><span class="small bold">Distribución {{ d.has_followup ? 'en el examen de seguimiento' : 'en el primer examen' }}</span><span class="small muted">{{ distTxt() }}</span></div>
+          <div class="distbar" role="img" [attr.aria-label]="distTxt()">
+            @for (x of dist(); track x.c) { @if (x.n) { <div [style.flex]="x.n + ' 1 0'" [style.background]="catColor[x.c]"></div> } }
+          </div>
+          <div class="row small">@for (x of dist(); track x.c) { <span class="row" style="gap: 6px"><span class="dot" [style.background]="catColor[x.c]"></span>{{ catLabel[x.c] }}: {{ x.n }}</span> }</div>
+        </div>
+        <p class="xs muted" style="margin-top: 14px">Cada indicador muestra su numerador y denominador. La mejora observada entre exámenes no demuestra que la intervención la causó.</p>
+      </section>
+
+      <section class="card" style="margin-top: 20px" aria-labelledby="k2">
+        <div class="row between">
+          <h2 id="k2" style="font-size: 22px">Ver indicadores por</h2>
+          <div role="tablist" aria-label="Vista de indicadores" class="row" style="gap: 6px">
+            @for (v of [['alumno', 'Alumno'], ['tema', 'Tema y habilidad'], ['curso', 'Curso']]; track v[0]) {
+              <button role="tab" class="b sm ghost" [attr.aria-selected]="vista() === v[0]" [attr.aria-pressed]="vista() === v[0]" (click)="vista.set($any(v[0]))">{{ v[1] }}</button>
+            }
+          </div>
+        </div>
+
+        @if (vista() === 'alumno') {
+          <div class="row" style="margin-top: 16px; align-items: flex-end">
+            <label class="lbl">Grupo
+              <select class="fld" [value]="fg()" (change)="fg.set($any($event.target).value)">
+                <option value="todos">Todos los grupos</option>
+                @for (g of d.groups ?? []; track g.id) { <option [value]="g.id">Grupo {{ g.index + 1 }} · {{ g.name }}</option> }
+                <option value="-1">Sin grupo</option>
+              </select>
+            </label>
+            <label class="lbl">Estado
+              <select class="fld" [value]="fe()" (change)="fe.set($any($event.target).value)">
+                <option value="todos">Todos los estados</option>
+                @for (c of cats; track c) { <option [value]="c">{{ catLabel[c] }}</option> }
+              </select>
+            </label>
+            <button class="b ghost sm" (click)="limpiar()">Limpiar filtros</button>
+            <span class="small muted">{{ filas().length }} de {{ d.registered }} alumnos</span>
+          </div>
+          <div class="scroll-x" style="margin-top: 14px">
+            <table class="tbl" aria-label="Alumnos" style="min-width: 1000px">
+              <thead><tr><th>Código</th><th>Nombre</th><th>Grupo</th><th>Antes</th><th>Ahora</th><th>Cambio</th><th>Estado</th><th>Qué le falta o qué logró</th></tr></thead>
+              <tbody>
+                @for (r of filas(); track r.code) {
+                  <tr [class.sel]="det()?.code === r.code" [class.missing]="r.category === 'sin_datos'">
+                    <td><button class="b sm ghost" (click)="sel.set(r.code)" [attr.aria-pressed]="det()?.code === r.code">{{ r.code }}</button></td>
+                    <td>{{ r.name }}</td><td class="small">{{ r.group_name ?? 'Sin grupo' }}</td>
+                    <td>{{ r.before ?? '—' }}</td><td>{{ r.now ?? '—' }}</td>
+                    <td class="bold" [style.color]="(r.delta ?? 0) > 0 ? 'var(--primary-dark)' : 'var(--muted)'">{{ signed(r.delta) }}</td>
+                    <td><span class="chip" [class]="r.category">{{ r.category_label }}</span></td>
+                    <td class="small">{{ r.feedback }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (det(); as x) {
+            <div class="ficha">
+              <div class="stack" style="flex: 1 1 280px; gap: 6px">
+                <span class="xs bold muted">Ficha del alumno</span>
+                <span style="font-size: 22px; font-weight: 800">{{ x.code }} · {{ x.name }}</span>
+                <span class="small muted">{{ x.group_name ?? 'Sin grupo' }} · Antes {{ x.before ?? '—' }} → Ahora {{ x.now ?? '—' }}</span>
+                <span class="chip" [class]="x.category" style="align-self: flex-start">{{ x.category_label }}</span>
+                <p class="small">{{ x.feedback }}</p>
+              </div>
+              <div class="stack" style="flex: 2 1 360px; gap: 10px">
+                @if (x.category !== 'sin_datos' || x.skills_now) {
+                  <span class="small bold">Dominio por habilidad{{ x.skills_now ? ' · antes y ahora' : '' }}</span>
+                  @for (k of skillKeys(x.skills_before); track k) {
+                    <div class="stack" style="gap: 4px">
+                      <div class="row between small"><span>{{ d.skill_names?.[k] ?? k }}</span><span class="bold">{{ x.skills_before[k] }}%{{ x.skills_now ? ' → ' + x.skills_now[k] + '%' : '' }}</span></div>
+                      <div class="bar"><div [style.width.%]="x.skills_before[k]" style="background: #B7AB9A"></div></div>
+                      @if (x.skills_now) { <div class="bar"><div [style.width.%]="x.skills_now[k]" [style.background]="skillBar(x.skills_now[k])"></div></div> }
+                    </div>
+                  }
+                  <span class="xs muted">Barra gris: antes. Barra de color: ahora. Dominio: 70 % o más de aciertos en la habilidad.</span>
+                } @else {
+                  <p class="small muted">Sin datos: no hay evidencia para calificar ni por habilidad. No se le asigna una nota inventada. Cuando subas su examen, aparecerá aquí.</p>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        @if (vista() === 'tema') {
+          <p class="small muted" style="margin-top: 14px">Tema de la sesión: {{ d.topic }}. {{ d.paired }} alumnos con examen antes y ahora.</p>
+          <div class="scroll-x" style="margin-top: 10px">
+            <table class="tbl" aria-label="Indicadores por habilidad">
+              <thead><tr><th>Habilidad</th><th>Evaluados</th><th>Dominio antes</th><th>Dominio ahora</th><th>Mejora</th><th>Error más frecuente</th></tr></thead>
+              <tbody>
+                @for (h of d.skills; track h.skill_id) {
+                  <tr><td class="bold">{{ h.name }}</td><td>{{ h.evaluated }} de {{ d.registered }}</td>
+                    <td>{{ frac(h.mastery_before, h.evaluated) }}</td><td>{{ h.mastery_now == null ? 'Pendiente' : frac(h.mastery_now, h.evaluated) }}</td>
+                    <td class="bold">{{ h.gain_pp == null ? '—' : (h.gain_pp >= 0 ? '+' : '') + h.gain_pp + ' pp' }}</td>
+                    <td class="small">{{ h.top_error ?? '—' }} @if (h.top_error) { <span class="muted">· {{ h.top_error_n }} de {{ h.top_error_den }}</span> }</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin-top: 18px">Necesidad de refuerzo por habilidad ({{ d.has_followup ? 'ahora' : 'primer examen' }})</h3>
+          <div class="stack" style="margin-top: 8px">
+            @for (h of d.skills; track h.skill_id) {
+              @let need = h.need_now ?? (h.evaluated - h.mastery_before);
+              <div class="row"><span class="small" style="width: 240px">{{ h.name }}</span>
+                <div class="bar grow"><div [style.width.%]="pct(need, h.evaluated) ?? 0" style="background: var(--bad)"></div></div>
+                <span class="small bold" style="width: 110px">{{ need }} de {{ h.evaluated }} ({{ pct(need, h.evaluated) ?? 0 }}%)</span></div>
+            }
+          </div>
+        }
+
+        @if (vista() === 'curso') {
+          <p class="small muted" style="margin-top: 14px">Todas tus aulas, por curso y tema. El total suma numeradores y denominadores; no promedia porcentajes de aulas de distinto tamaño.</p>
+          <div class="scroll-x" style="margin-top: 10px">
+            <table class="tbl" aria-label="Indicadores por curso">
+              <thead><tr><th>Curso</th><th>Tema</th><th>Cobertura</th><th>Dominio antes</th><th>Dominio ahora</th><th>Mejora</th><th>Superó el déficit</th></tr></thead>
+              <tbody>
+                @for (c of courses()?.rows ?? []; track c.session_id) {
+                  <tr><td class="bold">{{ c.classroom }}</td><td class="small">{{ c.topic }}</td><td>{{ frac(c.evaluated, c.registered) }}</td>
+                    <td>{{ c.paired ? frac(c.mastery_before, c.paired) : frac(c.mastery_before, c.evaluated) }}</td>
+                    <td>{{ c.mastery_now == null ? 'Pendiente' : frac(c.mastery_now, c.paired) }}</td><td class="bold">{{ gain(c) }}</td>
+                    <td>{{ c.overcome == null ? '—' : c.overcome + ' de ' + c.below }}</td></tr>
+                }
+                @if (courses()?.total; as t) {
+                  <tr style="background: var(--sand)"><td class="bold">Total</td><td class="small">Aulas con seguimiento</td><td>{{ frac(t['evaluated'], t['registered']) }}</td>
+                    <td>{{ frac(t['mastery_before'], t['paired']) }}</td><td>{{ frac(t['mastery_now'], t['paired']) }}</td>
+                    <td class="bold">{{ t['paired'] ? ((pct(t['mastery_now'], t['paired']) ?? 0) - (pct(t['mastery_before'], t['paired']) ?? 0)) + ' pp' : '—' }}</td>
+                    <td>{{ t['overcome'] }} de {{ t['below'] }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="xs muted" style="margin-top: 10px">Las aulas sin examen de seguimiento quedan pendientes y no entran al total de mejora. Las que no tienen lectura aprobada no aparecen.</p>
+        }
+      </section>
+    }
+  }
+</main>

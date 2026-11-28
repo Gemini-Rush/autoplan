@@ -1,0 +1,6 @@
+.kpis { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.kpi { border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; background: #fff; }
+.kv { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+.distbar { display: flex; height: 22px; border-radius: 11px; overflow: hidden; gap: 2px; background: var(--border); }
+.ficha { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 20px; padding: 18px; border-radius: 16px; background: var(--sand); }
+[role='tab'][aria-selected='true'] { background: var(--mint); border: 2px solid var(--primary); color: var(--primary-dark); }

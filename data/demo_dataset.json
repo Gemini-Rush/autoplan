@@ -1,0 +1,689 @@
+{
+ "note": "Datos ficticios y sintéticos para la demo (semilla fija). Las respuestas de 3.° B son fracciones; las demás aulas usan opción múltiple A–D.",
+ "classrooms": [
+  {
+   "code": "3B",
+   "name": "3.° B",
+   "course": "Matemática",
+   "shift": "Mañana",
+   "students": [
+    {
+     "code": "AL-01",
+     "name": "Valeria Quispe"
+    },
+    {
+     "code": "AL-02",
+     "name": "Mateo Huamán"
+    },
+    {
+     "code": "AL-03",
+     "name": "Camila Flores"
+    },
+    {
+     "code": "AL-04",
+     "name": "Diego Ramos"
+    },
+    {
+     "code": "AL-05",
+     "name": "Lucía Condori"
+    },
+    {
+     "code": "AL-06",
+     "name": "Sebastián Rojas"
+    },
+    {
+     "code": "AL-07",
+     "name": "Fernanda Vargas"
+    },
+    {
+     "code": "AL-08",
+     "name": "Joaquín Mamani"
+    },
+    {
+     "code": "AL-09",
+     "name": "Antonella Paredes"
+    },
+    {
+     "code": "AL-10",
+     "name": "Renzo Castillo"
+    },
+    {
+     "code": "AL-11",
+     "name": "Mía Gutiérrez"
+    },
+    {
+     "code": "AL-12",
+     "name": "Gabriel Soto"
+    },
+    {
+     "code": "AL-13",
+     "name": "Daniela Chávez"
+    },
+    {
+     "code": "AL-14",
+     "name": "Adrián Torres"
+    },
+    {
+     "code": "AL-15",
+     "name": "Sofía Medina"
+    },
+    {
+     "code": "AL-16",
+     "name": "Bruno Salazar"
+    },
+    {
+     "code": "AL-17",
+     "name": "Ximena Ruiz"
+    },
+    {
+     "code": "AL-18",
+     "name": "Thiago Cárdenas"
+    }
+   ],
+   "sessions": [
+    {
+     "topic": "Fracciones: suma con distinto denominador",
+     "exam_date": "2026-11-24",
+     "stage": "reading_approved",
+     "bank": "fracciones",
+     "skills": [
+      {
+       "code": "FRAC_EQUIV",
+       "name": "Fracciones equivalentes"
+      },
+      {
+       "code": "FRAC_SUMA",
+       "name": "Suma con distinto denominador"
+      },
+      {
+       "code": "FRAC_SIMPL",
+       "name": "Simplificar fracciones"
+      },
+      {
+       "code": "FRAC_PROB",
+       "name": "Problemas con fracciones"
+      }
+     ],
+     "pdfs": [
+      "Fracciones_Sesion4.pdf",
+      "Guia_docente_fracciones.pdf"
+     ],
+     "baseline": {
+      "AL-01": 16,
+      "AL-02": 8,
+      "AL-03": 12,
+      "AL-04": 15,
+      "AL-05": 6,
+      "AL-06": 11,
+      "AL-07": 18,
+      "AL-08": null,
+      "AL-09": 13,
+      "AL-10": 14,
+      "AL-11": 7,
+      "AL-12": 17,
+      "AL-13": 12,
+      "AL-14": 10,
+      "AL-15": 19,
+      "AL-16": 11,
+      "AL-17": null,
+      "AL-18": 15
+     },
+     "followup_preview": {
+      "AL-01": 17,
+      "AL-02": 11,
+      "AL-03": 14,
+      "AL-04": 15,
+      "AL-05": 9,
+      "AL-06": 13,
+      "AL-07": 18,
+      "AL-08": null,
+      "AL-09": 14,
+      "AL-10": 16,
+      "AL-11": 10,
+      "AL-12": 17,
+      "AL-13": 13,
+      "AL-14": 12,
+      "AL-15": 19,
+      "AL-16": 13,
+      "AL-17": null,
+      "AL-18": 16
+     },
+     "doubtful": {
+      "AL-14": "Baja",
+      "AL-06": "Baja",
+      "AL-09": "Media"
+     },
+     "missing": {
+      "AL-17": "ilegible",
+      "AL-08": "ausente"
+     },
+     "step_dates": {
+      "1": "2026-11-24",
+      "2": "2026-11-25"
+     }
+    },
+    {
+     "topic": "Fracciones equivalentes",
+     "exam_date": "2026-10-28",
+     "stage": "closed_empty",
+     "skills": [
+      {
+       "code": "FRAC_EQUIV",
+       "name": "Fracciones equivalentes"
+      },
+      {
+       "code": "FRAC_SUMA",
+       "name": "Suma con distinto denominador"
+      },
+      {
+       "code": "FRAC_SIMPL",
+       "name": "Simplificar fracciones"
+      },
+      {
+       "code": "FRAC_PROB",
+       "name": "Problemas con fracciones"
+      }
+     ],
+     "step_dates": {
+      "1": "2026-10-28",
+      "2": "2026-10-29",
+      "3": "2026-10-30",
+      "4": "2026-10-31",
+      "5": "2026-11-03",
+      "6": "2026-11-07"
+     }
+    },
+    {
+     "topic": "Números decimales",
+     "exam_date": "2026-10-14",
+     "stage": "closed_empty",
+     "skills": [],
+     "step_dates": {
+      "1": "2026-10-14",
+      "2": "2026-10-15",
+      "3": "2026-10-16",
+      "4": "2026-10-17",
+      "5": "2026-10-20",
+      "6": "2026-10-24"
+     }
+    }
+   ]
+  },
+  {
+   "code": "5C",
+   "name": "5.° C",
+   "course": "Álgebra",
+   "shift": "Tarde",
+   "students": [
+    {
+     "code": "AC-01",
+     "name": "Diego Ramos"
+    },
+    {
+     "code": "AC-02",
+     "name": "Lucía Gutiérrez"
+    },
+    {
+     "code": "AC-03",
+     "name": "Sebastián Cárdenas"
+    },
+    {
+     "code": "AC-04",
+     "name": "Fernanda Huanca"
+    },
+    {
+     "code": "AC-05",
+     "name": "Joaquín Huamán"
+    },
+    {
+     "code": "AC-06",
+     "name": "Antonella Paredes"
+    },
+    {
+     "code": "AC-07",
+     "name": "Renzo Salazar"
+    },
+    {
+     "code": "AC-08",
+     "name": "Mía Espinoza"
+    },
+    {
+     "code": "AC-09",
+     "name": "Gabriel Delgado"
+    },
+    {
+     "code": "AC-10",
+     "name": "Daniela Vargas"
+    },
+    {
+     "code": "AC-11",
+     "name": "Adrián Torres"
+    },
+    {
+     "code": "AC-12",
+     "name": "Sofía Aguilar"
+    },
+    {
+     "code": "AC-13",
+     "name": "Bruno Ríos"
+    },
+    {
+     "code": "AC-14",
+     "name": "Ximena Condori"
+    },
+    {
+     "code": "AC-15",
+     "name": "Thiago Soto"
+    },
+    {
+     "code": "AC-16",
+     "name": "Luciana Mendoza"
+    },
+    {
+     "code": "AC-17",
+     "name": "Santiago Choque"
+    },
+    {
+     "code": "AC-18",
+     "name": "Alessandra Flores"
+    },
+    {
+     "code": "AC-19",
+     "name": "Nicolás Castillo"
+    },
+    {
+     "code": "AC-20",
+     "name": "Kiara Ruiz"
+    }
+   ],
+   "sessions": [
+    {
+     "topic": "Ecuaciones de primer grado",
+     "exam_date": "2026-11-24",
+     "stage": "read",
+     "bank": "mc",
+     "skills": [
+      {
+       "code": "EC_DESPEJE",
+       "name": "Despejar la incógnita"
+      },
+      {
+       "code": "EC_PAREN",
+       "name": "Ecuaciones con paréntesis"
+      },
+      {
+       "code": "EC_SIGNOS",
+       "name": "Operar con signos"
+      },
+      {
+       "code": "EC_PROB",
+       "name": "Plantear problemas"
+      }
+     ],
+     "pdfs": [
+      "Algebra_Unidad3.pdf"
+     ],
+     "baseline": {
+      "AC-01": 8,
+      "AC-02": 12,
+      "AC-03": 7,
+      "AC-04": 9,
+      "AC-05": 14,
+      "AC-06": 13,
+      "AC-07": 11,
+      "AC-08": null,
+      "AC-09": 6,
+      "AC-10": 3,
+      "AC-11": 11,
+      "AC-12": 10,
+      "AC-13": 14,
+      "AC-14": 14,
+      "AC-15": 9,
+      "AC-16": 10,
+      "AC-17": 11,
+      "AC-18": 11,
+      "AC-19": 12,
+      "AC-20": 16
+     },
+     "doubtful": {
+      "AC-03": "Baja",
+      "AC-10": "Baja",
+      "AC-14": "Media",
+      "AC-17": "Baja"
+     },
+     "missing": {
+      "AC-08": "ausente"
+     },
+     "step_dates": {
+      "1": "2026-11-24"
+     }
+    }
+   ]
+  },
+  {
+   "code": "4A",
+   "name": "4.° A",
+   "course": "Geometría",
+   "shift": "Mañana",
+   "students": [
+    {
+     "code": "GA-01",
+     "name": "Renzo Castillo"
+    },
+    {
+     "code": "GA-02",
+     "name": "Mía Ruiz"
+    },
+    {
+     "code": "GA-03",
+     "name": "Gabriel Tapia"
+    },
+    {
+     "code": "GA-04",
+     "name": "Daniela Quispe"
+    },
+    {
+     "code": "GA-05",
+     "name": "Adrián Mamani"
+    },
+    {
+     "code": "GA-06",
+     "name": "Sofía Medina"
+    },
+    {
+     "code": "GA-07",
+     "name": "Bruno Ccama"
+    },
+    {
+     "code": "GA-08",
+     "name": "Ximena Navarro"
+    },
+    {
+     "code": "GA-09",
+     "name": "Thiago Rojas"
+    },
+    {
+     "code": "GA-10",
+     "name": "Luciana Chávez"
+    },
+    {
+     "code": "GA-11",
+     "name": "Santiago Rivera"
+    },
+    {
+     "code": "GA-12",
+     "name": "Alessandra Apaza"
+    },
+    {
+     "code": "GA-13",
+     "name": "Nicolás Ramos"
+    },
+    {
+     "code": "GA-14",
+     "name": "Kiara Gutiérrez"
+    },
+    {
+     "code": "GA-15",
+     "name": "Fabio Cárdenas"
+    },
+    {
+     "code": "GA-16",
+     "name": "Rafaela Huanca"
+    },
+    {
+     "code": "GA-17",
+     "name": "Gael Huamán"
+    },
+    {
+     "code": "GA-18",
+     "name": "Brenda Paredes"
+    },
+    {
+     "code": "GA-19",
+     "name": "Iker Salazar"
+    },
+    {
+     "code": "GA-20",
+     "name": "Alondra Espinoza"
+    },
+    {
+     "code": "GA-21",
+     "name": "Piero Delgado"
+    },
+    {
+     "code": "GA-22",
+     "name": "Valeria Vargas"
+    }
+   ],
+   "sessions": [
+    {
+     "topic": "Área de triángulos y cuadriláteros",
+     "exam_date": "2026-11-03",
+     "stage": "material_approved",
+     "bank": "mc",
+     "skills": [
+      {
+       "code": "GE_RECT",
+       "name": "Área del rectángulo"
+      },
+      {
+       "code": "GE_TRI",
+       "name": "Área del triángulo"
+      },
+      {
+       "code": "GE_TRAP",
+       "name": "Área del trapecio"
+      },
+      {
+       "code": "GE_PROB",
+       "name": "Problemas de áreas"
+      }
+     ],
+     "pdfs": [
+      "Geometria_Areas.pdf"
+     ],
+     "baseline": {
+      "GA-01": 15,
+      "GA-02": 14,
+      "GA-03": 5,
+      "GA-04": 11,
+      "GA-05": 13,
+      "GA-06": 13,
+      "GA-07": 8,
+      "GA-08": 9,
+      "GA-09": 12,
+      "GA-10": 7,
+      "GA-11": 11,
+      "GA-12": 6,
+      "GA-13": 12,
+      "GA-14": 7,
+      "GA-15": 12,
+      "GA-16": 16,
+      "GA-17": 16,
+      "GA-18": 16,
+      "GA-19": 5,
+      "GA-20": 13,
+      "GA-21": 9,
+      "GA-22": 7
+     },
+     "doubtful": {},
+     "missing": {},
+     "step_dates": {
+      "1": "2026-11-03",
+      "2": "2026-11-04",
+      "3": "2026-11-05",
+      "4": "2026-11-06",
+      "5": "2026-11-07"
+     }
+    }
+   ]
+  },
+  {
+   "code": "1B",
+   "name": "1.° B",
+   "course": "Estadística",
+   "shift": "Tarde",
+   "students": [
+    {
+     "code": "EA-01",
+     "name": "Thiago Cárdenas"
+    },
+    {
+     "code": "EA-02",
+     "name": "Luciana Huanca"
+    },
+    {
+     "code": "EA-03",
+     "name": "Santiago Huamán"
+    },
+    {
+     "code": "EA-04",
+     "name": "Alessandra Paredes"
+    },
+    {
+     "code": "EA-05",
+     "name": "Nicolás Salazar"
+    },
+    {
+     "code": "EA-06",
+     "name": "Kiara Espinoza"
+    },
+    {
+     "code": "EA-07",
+     "name": "Fabio Delgado"
+    },
+    {
+     "code": "EA-08",
+     "name": "Rafaela Vargas"
+    },
+    {
+     "code": "EA-09",
+     "name": "Gael Torres"
+    },
+    {
+     "code": "EA-10",
+     "name": "Brenda Aguilar"
+    },
+    {
+     "code": "EA-11",
+     "name": "Iker Ríos"
+    },
+    {
+     "code": "EA-12",
+     "name": "Alondra Condori"
+    },
+    {
+     "code": "EA-13",
+     "name": "Piero Soto"
+    },
+    {
+     "code": "EA-14",
+     "name": "Valeria Mendoza"
+    },
+    {
+     "code": "EA-15",
+     "name": "Mateo Choque"
+    },
+    {
+     "code": "EA-16",
+     "name": "Camila Flores"
+    },
+    {
+     "code": "EA-17",
+     "name": "Diego Castillo"
+    },
+    {
+     "code": "EA-18",
+     "name": "Lucía Ruiz"
+    },
+    {
+     "code": "EA-19",
+     "name": "Sebastián Tapia"
+    }
+   ],
+   "sessions": [
+    {
+     "topic": "Medidas de tendencia central",
+     "exam_date": "2026-10-20",
+     "stage": "closed",
+     "bank": "mc",
+     "skills": [
+      {
+       "code": "ES_MEDIA",
+       "name": "Media"
+      },
+      {
+       "code": "ES_MODA",
+       "name": "Moda"
+      },
+      {
+       "code": "ES_MEDIANA",
+       "name": "Mediana"
+      },
+      {
+       "code": "ES_INTERP",
+       "name": "Interpretar resultados"
+      }
+     ],
+     "pdfs": [
+      "Estadistica_Basica.pdf"
+     ],
+     "baseline": {
+      "EA-01": 12,
+      "EA-02": 13,
+      "EA-03": 18,
+      "EA-04": 10,
+      "EA-05": 15,
+      "EA-06": null,
+      "EA-07": 0,
+      "EA-08": 10,
+      "EA-09": 11,
+      "EA-10": 9,
+      "EA-11": 14,
+      "EA-12": 10,
+      "EA-13": 14,
+      "EA-14": 15,
+      "EA-15": 8,
+      "EA-16": 10,
+      "EA-17": 11,
+      "EA-18": 10,
+      "EA-19": 8
+     },
+     "followup": {
+      "EA-01": 15,
+      "EA-02": 16,
+      "EA-03": 20,
+      "EA-04": 11,
+      "EA-05": 16,
+      "EA-06": null,
+      "EA-07": 1,
+      "EA-08": 13,
+      "EA-09": 15,
+      "EA-10": 10,
+      "EA-11": 15,
+      "EA-12": 13,
+      "EA-13": 20,
+      "EA-14": 15,
+      "EA-15": 8,
+      "EA-16": 12,
+      "EA-17": 13,
+      "EA-18": 11,
+      "EA-19": 11
+     },
+     "doubtful": {},
+     "missing": {
+      "EA-06": "no_rindio"
+     },
+     "step_dates": {
+      "1": "2026-10-20",
+      "2": "2026-10-21",
+      "3": "2026-10-22",
+      "4": "2026-10-23",
+      "5": "2026-10-24",
+      "6": "2026-11-08"
+     }
+    }
+   ]
+  }
+ ]
+}
